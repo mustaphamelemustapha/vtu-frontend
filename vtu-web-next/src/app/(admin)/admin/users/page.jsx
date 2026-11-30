@@ -266,86 +266,95 @@ function AdminUsersPageContent() {
   };
 
   const columns = useMemo(() => [
-    { key: 'full_name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'phone_number', label: 'Phone' },
     {
-      key: 'referral_code',
-      label: 'Referral Code',
+      key: 'full_name',
+      label: 'User',
       render: (row) => (
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-secondary/80 border border-border/60 text-foreground">
-            {row.referral_code || '—'}
-          </span>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenReferralModal(row);
-            }}
-            className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-secondary transition-colors"
-            title="Edit referral code"
-          >
-            <Edit3 className="h-3.5 w-3.5" />
-          </button>
+        <div className="min-w-[180px]">
+          <div className="font-bold text-foreground">{row.full_name || '—'}</div>
+          <div className="truncate text-xs text-muted-foreground">{row.email || '—'}</div>
+          <div className="font-mono text-[11px] text-muted-foreground">{row.phone_number || '—'}</div>
         </div>
       ),
     },
     {
       key: 'wallet_balance',
-      label: 'Wallet balance',
-      render: (row) => <span className="font-medium">₦{formatMoney(row.wallet_balance !== undefined ? row.wallet_balance : (selectedDetails?.user?.id === row.id ? selectedDetails?.wallet?.balance || 0 : 0))}</span>,
+      label: 'Wallet & Spend',
+      render: (row) => (
+        <div className="whitespace-nowrap">
+          <div className="font-bold tabular-nums text-foreground">
+            ₦{formatMoney(row.wallet_balance !== undefined ? row.wallet_balance : (selectedDetails?.user?.id === row.id ? selectedDetails?.wallet?.balance || 0 : 0))}
+          </div>
+          <div className="text-[11px] font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+            Spent: ₦{formatMoney(row.total_spending || 0)}
+          </div>
+        </div>
+      ),
     },
     {
-      key: 'total_spending',
-      label: 'Total spending',
-      render: (row) => <span className="font-semibold text-emerald-600">₦{formatMoney(row.total_spending || 0)}</span>,
+      key: 'referral_code',
+      label: 'Referral',
+      render: (row) => (
+        <div className="whitespace-nowrap">
+          <div className="flex items-center gap-1">
+            <span className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
+              {row.referral_code || '—'}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenReferralModal(row);
+              }}
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+              title="Edit referral code"
+              aria-label="Edit referral code"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">{row.referral_count || 0} referred</div>
+        </div>
+      ),
     },
     {
-      key: 'referral_count',
-      label: 'Referrals',
-      render: (row) => <span className="font-semibold">{row.referral_count || 0} referred</span>,
+      key: 'is_active',
+      label: 'Status',
+      render: (row) => (
+        <div className="whitespace-nowrap">
+          <StatusBadge status={row.is_active ? 'active' : 'suspended'} />
+          <div className="mt-1 text-[11px] text-muted-foreground">{formatDateTime(row.created_at)}</div>
+        </div>
+      ),
     },
-    { key: 'is_active', label: 'Status', render: (row) => <StatusBadge status={row.is_active ? 'active' : 'suspended'} /> },
-    { key: 'created_at', label: 'Joined', render: (row) => <span className="text-muted-foreground">{formatDateTime(row.created_at)}</span> },
     {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <div className="flex flex-wrap gap-1.5">
-          <Button variant="secondary" size="sm" onClick={() => openUser(row)}>
-            <Eye className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <Button variant="secondary" size="sm" className="h-8 rounded-lg px-2.5 text-xs font-semibold" onClick={() => openUser(row)}>
+            <Eye className="mr-1 h-3.5 w-3.5" />
             View
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
-            onClick={() => handleOpenReferralModal(row)}
-            title="Edit user's referral code"
-          >
-            <Tag className="h-3.5 w-3.5" />
-            Edit Code
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="border-border"
+            className="h-8 rounded-lg border-border px-2.5 text-xs font-semibold"
             onClick={() => setConfirmAction({ type: row.is_active ? 'suspend' : 'activate', user: row })}
+            title={row.is_active ? 'Suspend user' : 'Activate user'}
           >
-            {row.is_active ? <PauseCircle className="h-3.5 w-3.5" /> : <PlayCircle className="h-3.5 w-3.5" />}
+            {row.is_active ? <PauseCircle className="mr-1 h-3.5 w-3.5 text-amber-500" /> : <PlayCircle className="mr-1 h-3.5 w-3.5 text-emerald-500" />}
             {row.is_active ? 'Suspend' : 'Activate'}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => openUser(row)}>
-            <Wallet className="h-3.5 w-3.5" />
-            Wallet ledger
           </Button>
           <Button
             variant="ghost"
-            size="sm"
-            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+            size="icon"
+            className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => setConfirmAction({ type: 'delete', user: row })}
+            title="Delete user"
+            aria-label="Delete user"
           >
-            Delete
+            <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       ),
