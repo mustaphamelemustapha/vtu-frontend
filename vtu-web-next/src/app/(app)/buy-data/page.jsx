@@ -106,7 +106,16 @@ export default function BuyDataPage() {
   const [loading, setLoading] = useState(true);
   const [activeNetwork, setActiveNetwork] = useState('mtn');
   const [phone, setPhone] = useState('');
+  const [planSearch, setPlanSearch] = useState('');
+  const [recentPhones, setRecentPhones] = useState([]);
   const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('axis_recent_data_phones') || '[]');
+      if (Array.isArray(saved)) setRecentPhones(saved.slice(0, 5));
+    } catch {}
+  }, []);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [receipt, setReceipt] = useState(null);
@@ -180,8 +189,14 @@ export default function BuyDataPage() {
   }, [activeNetwork, planGroups]);
 
   const visiblePlans = useMemo(() => {
-    return activeGroup?.plans || [];
-  }, [activeGroup]);
+    const list = activeGroup?.plans || [];
+    const q = planSearch.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter((p) => {
+      const text = `${p.data_size || ''} ${p.plan_name || ''} ${p.validity || ''}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [activeGroup, planSearch]);
 
   const walletBalance = Number(wallet?.balance ?? 0);
   const summaryNetwork = selected?.network || activeNetwork;
@@ -234,6 +249,11 @@ export default function BuyDataPage() {
       });
       setReceipt(rec);
       setShowReceiptModal(true);
+      try {
+        const next = [normalizedPhone, ...recentPhones.filter((p) => p !== normalizedPhone)].slice(0, 5);
+        setRecentPhones(next);
+        localStorage.setItem('axis_recent_data_phones', JSON.stringify(next));
+      } catch {}
       loadWallet();
     } catch (err) {
       setErrorMessage(err?.message || 'Data purchase failed. Please check your balance.');
@@ -344,20 +364,43 @@ export default function BuyDataPage() {
                 ) : (
                   <p className="text-xs text-muted-foreground">Format: 080... or 234...</p>
                 )}
+                {recentPhones.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {recentPhones.map((entry) => (
+                      <button
+                        key={entry}
+                        type="button"
+                        onClick={() => setPhone(entry)}
+                        className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
+                      >
+                        {entry}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </section>
 
               {/* Select Plan */}
               <section className="space-y-4">
-                <div className="flex items-end justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Select data bundle</div>
                     <div className="mt-1 text-sm text-muted-foreground">
                       Pick your preferred data volume and validity.
                     </div>
                   </div>
-                  <Badge className="border-border bg-secondary text-muted-foreground">
-                    {visiblePlans.length} plan{visiblePlans.length === 1 ? '' : 's'}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="text"
+                      value={planSearch}
+                      onChange={(e) => setPlanSearch(e.target.value)}
+                      placeholder="Filter 1GB, SME..."
+                      className="h-9 w-40 rounded-xl border-border bg-background text-xs sm:w-48"
+                    />
+                    <Badge className="border-border bg-secondary text-muted-foreground shrink-0">
+                      {visiblePlans.length} plan{visiblePlans.length === 1 ? '' : 's'}
+                    </Badge>
+                  </div>
                 </div>
 
                 {loading ? (

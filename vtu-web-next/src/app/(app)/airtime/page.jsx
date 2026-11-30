@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Phone, RefreshCw, Smartphone } from 'lucide-react';
+import { Plus, RefreshCw, Wallet } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +26,8 @@ function validNigerianPhone(value) {
   return /^0[789][01]\d{8}$/.test(digits) || /^234[789][01]\d{8}$/.test(digits);
 }
 
-const defaultRecentRecipients = ['08012345678', '08134567890', '09023456789'];
+const QUICK_AMOUNTS = [100, 200, 500, 1000, 2000, 5000];
+const RECENT_KEY = 'axis_recent_airtime_phones';
 
 export default function AirtimePage() {
   const [catalog, setCatalog] = useState(null);
@@ -36,6 +38,14 @@ export default function AirtimePage() {
   const [network, setNetwork] = useState('');
   const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState('');
+  const [recentPhones, setRecentPhones] = useState([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (Array.isArray(saved)) setRecentPhones(saved.slice(0, 5));
+    } catch {}
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,11 +68,13 @@ export default function AirtimePage() {
     if (!network && networks.length) setNetwork(networks[0]);
   }, [network, networks]);
 
+  const walletBalance = Number(wallet?.balance ?? 0);
   const parsedAmount = Number.parseFloat(amount || '0');
   const cleanPhone = normalizePhone(phone);
   const phoneError = cleanPhone && !validNigerianPhone(phone) ? 'Enter a valid Nigerian phone number.' : '';
   const amountError = amount && (!Number.isFinite(parsedAmount) || parsedAmount <= 0) ? 'Enter a valid airtime amount.' : '';
-  const canSubmit = Boolean(network && cleanPhone && !phoneError && Number.isFinite(parsedAmount) && parsedAmount > 0 && !busy);
+  const isBalanceInsufficient = Boolean(wallet && Number.isFinite(parsedAmount) && parsedAmount > walletBalance);
+  const canSubmit = Boolean(network && cleanPhone && !phoneError && Number.isFinite(parsedAmount) && parsedAmount > 0 && !busy && !isBalanceInsufficient);
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -73,8 +85,14 @@ export default function AirtimePage() {
         method: 'POST',
         body: JSON.stringify({ network, phone_number: cleanPhone, amount: parsedAmount }),
       });
-      setMessage(`Airtime request submitted. Reference: ${res?.reference || '—'}`);
+      setMessage(`Airtime delivered! Reference: ${res?.reference || '—'}`);
+      try {
+        const next = [cleanPhone, ...recentPhones.filter((p) => p !== cleanPhone)].slice(0, 5);
+        setRecentPhones(next);
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {}
       setAmount('');
+      load();
     } catch (err) {
       setMessage(err?.message || 'Unable to complete airtime purchase right now.');
     } finally {
@@ -88,13 +106,25 @@ export default function AirtimePage() {
       <PageHeader
         eyebrow="Services"
         title="Airtime"
-        description="Top up supported Nigerian networks from a clean airtime workspace."
-        actions={
-          <Button variant="secondary" onClick={load} className="border-border bg-background/50 text-muted-foreground hover:bg-card hover:text-foreground backdrop-blur-sm">
-            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-            Refresh
-          </Button>
-        }
+        description="Top up supported Nigerian networks instantly from your wallet."
+        actions={(
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3.5 py-2 text-xs shadow-sm">
+              <Wallet className="h-4 w-4 text-primary" />
+              <span className="text-muted-foreground">Balance:</span>
+              <span className="font-bold tabular-nums text-foreground">
+                {wallet ? `₦${formatMoney(walletBalance)}` : '₦...'}
+              </span>
+              <Link href="/wallet" className="ml-1 inline-flex items-center gap-0.5 rounded-lg bg-primary/10 px-2 py-0.5 font-semibold text-primary hover:bg-primary/20">
+                <Plus className="h-3 w-3" /> Fund
+              </Link>
+            </div>
+            <Button variant="secondary" onClick={load} className="border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground">
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+              Refresh
+            </Button>
+          </div>
+        )}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -166,27 +196,46 @@ export default function AirtimePage() {
                   />
                   <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
                 </div>
-                <p className={cn('text-xs font-medium', amountError ? 'text-rose-400' : 'text-muted-foreground')}>
-                  {amountError || 'Enter amount in Naira.'}
+                <p className={cn('text-xs font-medium', amountError || isBalanceInsufficient ? 'text-destructive' : 'text-muted-foreground')}>
+                  {amountError || (isBalanceInsufficient ? `Insufficient balance (₦${formatMoney(walletBalance)} available)` : 'Tap a quick amount or type your own.')}
                 </p>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_AMOUNTS.map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setAmount(String(val))}
+                      className={cn(
+                        'rounded-xl border px-3 py-1.5 text-xs font-bold tabular-nums transition',
+                        Number(amount) === val
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary'
+                      )}
+                    >
+                      ₦{val.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
               </div>
             </section>
 
-            <section className="space-y-4 pt-2">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Recent recipients</div>
-              <div className="flex flex-wrap gap-2">
-                {defaultRecentRecipients.map((entry) => (
-                  <button
-                    key={entry}
-                    type="button"
-                    onClick={() => setPhone(entry)}
-                    className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-                  >
-                    {entry}
-                  </button>
-                ))}
-              </div>
-            </section>
+            {recentPhones.length > 0 && (
+              <section className="space-y-3 pt-1">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Recent recipients</div>
+                <div className="flex flex-wrap gap-2">
+                  {recentPhones.map((entry) => (
+                    <button
+                      key={entry}
+                      type="button"
+                      onClick={() => setPhone(entry)}
+                      className="rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
+                    >
+                      {entry}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
           </CardContent>
         </Card>
 
