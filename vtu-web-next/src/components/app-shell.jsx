@@ -230,8 +230,8 @@ export function AppShell({ children }) {
   const initials = brandInitials(profile);
 
   return (
-    <div className="axis-shell grid min-h-screen lg:grid-cols-[268px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-card p-3.5 text-card-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
+    <div className="axis-shell min-h-screen">
+      <aside className="hidden border-r border-border bg-card p-3.5 text-card-foreground lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[268px] lg:flex-col lg:overflow-hidden">
         <div className="shrink-0">
           <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/70 px-3 py-2.5 transition hover:bg-secondary">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border">
@@ -364,7 +364,7 @@ export function AppShell({ children }) {
         </div>
       </aside>
 
-      <main className="min-w-0 bg-background">
+      <main className="min-w-0 bg-background lg:pl-[268px]">
         <header
           className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-xl"
         >
