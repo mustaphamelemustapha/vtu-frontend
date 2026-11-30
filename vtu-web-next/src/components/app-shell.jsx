@@ -231,28 +231,30 @@ export function AppShell({ children }) {
 
   return (
     <div className="axis-shell grid min-h-screen lg:grid-cols-[268px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-card p-4 text-card-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
-        <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/70 px-3.5 py-2.5 transition hover:bg-secondary">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border">
-            <img src={brand.icon} alt={brand.name} className="h-full w-full object-contain rounded-xl" />
-          </div>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold tracking-tight text-foreground">{brand.name}</div>
-            <div className="truncate text-[11px] text-muted-foreground">{brand.tagline}</div>
-          </div>
-        </Link>
+      <aside className="hidden border-r border-border bg-card p-3.5 text-card-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
+        <div className="shrink-0">
+          <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/70 px-3 py-2.5 transition hover:bg-secondary">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border">
+              <img src={brand.icon} alt={brand.name} className="h-full w-full object-contain rounded-xl" />
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold tracking-tight text-foreground">{brand.name}</div>
+              <div className="truncate text-[11px] text-muted-foreground">{brand.tagline}</div>
+            </div>
+          </Link>
 
-        <Link
-          href="/wallet"
-          className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:opacity-95"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Fund Wallet</span>
-        </Link>
+          <Link
+            href="/wallet"
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Fund Wallet</span>
+          </Link>
+        </div>
 
-        <nav aria-label="Main navigation" className="mt-5 space-y-1">
+        <nav aria-label="Main navigation" className="mt-3 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {desktopNav
-            .filter((item) => item.href !== '/developer' && item.href !== '/docs')
+            .filter((item) => !['/developer', '/developer/docs', '/documentation', '/docs'].includes(item.href))
             .map((item) => {
               const Icon = item.icon;
               const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
@@ -263,7 +265,7 @@ export function AppShell({ children }) {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                   >
                     <Icon className="h-4 w-4 text-muted-foreground" />
                     <span>{item.label}</span>
@@ -276,7 +278,7 @@ export function AppShell({ children }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition',
+                    'flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition',
                     active
                       ? 'bg-primary text-primary-foreground font-semibold shadow-sm shadow-primary/20'
                       : 'font-medium text-muted-foreground hover:bg-secondary hover:text-foreground'
@@ -289,44 +291,42 @@ export function AppShell({ children }) {
             })}
         </nav>
 
-        <div className="mt-auto space-y-2 pt-5">
-          <div className="space-y-1.5 border-t border-border pt-4">
-            <Link
-              href="/developer"
-              aria-current={activePath === '/developer' ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition',
-                activePath === '/developer'
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
-              )}
-            >
-              <Code2 className="h-4 w-4" />
-              <span>API Portal / Developer</span>
-            </Link>
-            <Link
-              href="/docs"
-              aria-current={activePath === '/docs' ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition',
-                activePath === '/docs'
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
-              )}
-            >
-              <BookOpen className="h-4 w-4" />
-              <span>Documentation</span>
-            </Link>
-          </div>
+        <div className="mt-2 shrink-0 space-y-1.5 border-t border-border pt-2.5">
+          <Link
+            href="/developer"
+            aria-current={activePath === '/developer' ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition',
+              activePath === '/developer'
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
+            )}
+          >
+            <Code2 className="h-3.5 w-3.5" />
+            <span>API Portal / Developer</span>
+          </Link>
+          <Link
+            href="/developer/docs"
+            aria-current={activePath === '/developer/docs' || activePath === '/documentation' ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition',
+              activePath === '/developer/docs' || activePath === '/documentation'
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
+            )}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Documentation</span>
+          </Link>
 
-          <div className="space-y-1 border-t border-border pt-3">
+          <div className="space-y-0.5 border-t border-border pt-2">
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
             >
-              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
-              <Moon className="block h-4 w-4 text-primary dark:hidden" />
+              <Sun className="hidden h-3.5 w-3.5 text-amber-500 dark:block" />
+              <Moon className="block h-3.5 w-3.5 text-primary dark:hidden" />
               <span className="dark:hidden">Dark Mode</span>
               <span className="hidden dark:inline">Light Mode</span>
             </button>
@@ -334,30 +334,30 @@ export function AppShell({ children }) {
               href="/support"
               aria-current={activePath === '/support' ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition',
+                'flex items-center gap-3 rounded-xl px-3 py-1.5 text-xs font-medium transition',
                 activePath === '/support'
                   ? 'bg-secondary text-foreground font-semibold'
                   : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               )}
             >
-              <Headphones className="h-4 w-4" />
+              <Headphones className="h-3.5 w-3.5" />
               <span>Help &amp; Support</span>
             </Link>
             {profile?.role === 'admin' && (
               <Link
                 href="/admin"
-                className="flex items-center gap-3 rounded-xl bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary transition hover:bg-primary/15"
+                className="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/15"
               >
-                <Settings2 className="h-4 w-4" />
+                <Settings2 className="h-3.5 w-3.5" />
                 <span>Admin Dashboard</span>
               </Link>
             )}
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-1.5 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
             </button>
           </div>
