@@ -2,10 +2,13 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Activity, LayoutDashboard, Menu, Users, Wallet } from 'lucide-react';
 import { clearAuth, getProfile } from '@/lib/api';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { AdminTopbar } from '@/components/admin/admin-topbar';
+import { cn } from '@/lib/utils';
 
 export function AdminShell({ children, profile }) {
   const router = useRouter();
@@ -48,14 +51,8 @@ export function AdminShell({ children, profile }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Background ambient gradients */}
-      <div className="pointer-events-none fixed inset-0 z-0 flex justify-center opacity-30 mix-blend-screen dark:opacity-10">
-        <div className="absolute -left-[20%] top-0 h-[500px] w-[500px] rounded-full bg-brand/30 blur-[120px]" />
-        <div className="absolute right-[10%] top-[20%] h-[400px] w-[400px] rounded-full bg-blue-500/20 blur-[100px]" />
-      </div>
-
-      <div className="hidden border-r border-border/50 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-[272px] lg:overflow-y-auto bg-background/50 backdrop-blur-xl">
+    <div className="min-h-screen bg-background relative overflow-x-hidden">
+      <div className="hidden border-r border-border lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-[272px] lg:overflow-y-auto bg-card">
         <AdminSidebar profile={me} onSignOut={handleSignOut} />
       </div>
 
@@ -69,14 +66,53 @@ export function AdminShell({ children, profile }) {
         />
         <motion.div
           key={pathname}
-          initial={{ opacity: 0, y: 12, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="px-4 py-5 md:px-6 lg:px-8 xl:px-10 min-h-[calc(100vh-64px)]"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="px-4 py-5 pb-24 md:px-6 lg:px-8 lg:pb-8 xl:px-10 min-h-[calc(100vh-64px)]"
         >
           {children}
         </motion.div>
       </main>
+
+      <nav
+        aria-label="Admin mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 py-1.5 backdrop-blur-md lg:hidden pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
+          {[
+            { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+            { label: 'Users', href: '/admin/users', icon: Users },
+            { label: 'Txns', href: '/admin/transactions', icon: Activity },
+            { label: 'Wallets', href: '/admin/wallets', icon: Wallet },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition',
+                  active ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium text-muted-foreground transition hover:text-foreground"
+          >
+            <Menu className="h-4 w-4" />
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
 
       <AnimatePresence>
         {mobileOpen ? (
