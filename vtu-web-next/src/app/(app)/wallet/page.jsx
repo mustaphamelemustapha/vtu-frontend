@@ -75,7 +75,7 @@ export default function WalletPage() {
               <Sparkles className="h-3.5 w-3.5" />
               Link NIN / BVN
             </Button>
-            <Button variant="secondary" onClick={() => load()} className="border-white/10 bg-background/50 text-muted-foreground hover:bg-card hover:text-foreground backdrop-blur-sm h-9">
+            <Button variant="secondary" onClick={() => load()} className="border-border bg-background/50 text-muted-foreground hover:bg-card hover:text-foreground backdrop-blur-sm h-9">
               <RefreshCw className="h-4 w-4 mr-1" />
               Refresh
             </Button>
@@ -108,7 +108,7 @@ export default function WalletPage() {
                 { label: 'Transfer accounts', value: String(accounts.length) },
                 { label: 'Status', value: wallet?.status || 'active' },
               ].map((item) => (
-                <div key={item.label} className="group relative overflow-hidden rounded-[1.5rem] border border-white/5 bg-background/50 p-5 transition-all hover:bg-background/80 hover:shadow-md">
+                <div key={item.label} className="group relative overflow-hidden rounded-[1.5rem] border border-border/70 bg-background/50 p-5 transition-all hover:bg-background/80 hover:shadow-md">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground group-hover:text-primary transition-colors">{item.label}</div>
                   <div className="mt-2 text-2xl font-bold text-foreground/90">{item.value}</div>
                 </div>
@@ -224,7 +224,7 @@ export default function WalletPage() {
                   {/* Copy Account Button */}
                   <Button
                     variant={copied ? "default" : "secondary"}
-                    className={`mt-6 w-full rounded-2xl h-12 font-bold text-sm transition-all border-white/10 ${
+                    className={`mt-6 w-full rounded-2xl h-12 font-bold text-sm transition-all border-border ${
                       copied ? 'bg-emerald-600 hover:bg-emerald-600 text-white' : 'bg-background/70 hover:bg-background'
                     }`}
                     onClick={() => copy(activeAccount.account_number)}
@@ -306,7 +306,7 @@ export default function WalletPage() {
         <CardContent className="space-y-4">
           {ledger.length === 0 ? <div className="text-sm text-muted-foreground">No ledger records yet.</div> : null}
           {ledger.map((item) => (
-            <div key={item.id || item.reference} className="group relative overflow-hidden flex items-center justify-between gap-4 rounded-2xl border border-white/5 bg-background/50 p-4 transition-all hover:bg-background/80 hover:shadow-md">
+            <div key={item.id || item.reference} className="group relative overflow-hidden flex items-center justify-between gap-4 rounded-2xl border border-border/70 bg-background/50 p-4 transition-all hover:bg-background/80 hover:shadow-md">
               <div className="relative z-10">
                 <div className="text-sm font-bold text-foreground/90">{item.description || item.reference || 'Wallet entry'}</div>
                 <div className="text-[11px] text-muted-foreground/70 mt-1">{formatDateTime(item.created_at)}</div>

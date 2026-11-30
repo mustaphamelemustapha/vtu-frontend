@@ -67,35 +67,35 @@ export function NetworkCard({ networkKey, label, selected, onClick }) {
 
 export function PremiumReceipt({ title = 'Order Summary', items = [], total, totalLabel = 'Total Cost', onConfirm, isBusy, disabled, buttonText = 'Confirm & Purchase', errorMessage }) {
   return (
-    <div className="overflow-hidden rounded-[32px] border border-border/50 bg-card/80 shadow-[0_20px_60px_rgba(0,0,0,0.08)] backdrop-blur-2xl dark:bg-card/40 dark:shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
-      <div className="px-6 py-6 sm:px-8 sm:py-8">
-        <div className="mb-6 flex items-center justify-between">
+    <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+      <div className="px-6 py-6 sm:px-7 sm:py-7">
+        <div className="mb-5 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
-            <p className="text-sm text-muted-foreground">Secure transaction</p>
+            <h3 className="text-lg font-bold tracking-tight text-foreground">{title}</h3>
+            <p className="text-xs text-muted-foreground">Secure transaction</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
           </div>
         </div>
 
         <div className="space-y-4">
-          <div className="relative rounded-[24px] border border-border/50 bg-secondary/50 p-5 backdrop-blur-sm">
-            <div className="space-y-4">
+          <div className="relative rounded-2xl border border-border bg-secondary/50 p-5">
+            <div className="space-y-3.5">
               {items.map((item, i) => (
                 <div key={i} className="flex items-center justify-between gap-4">
                   <span className="text-sm text-muted-foreground">{item.label}</span>
-                  <span className="text-sm font-medium text-foreground text-right max-w-[60%] truncate">{item.value || '—'}</span>
+                  <span className="max-w-[60%] truncate text-right text-sm font-semibold text-foreground">{item.value || '—'}</span>
                 </div>
               ))}
             </div>
 
             {/* Dashed line */}
-            <div className="my-5 border-t border-dashed border-border/80" />
+            <div className="my-4 border-t border-dashed border-border" />
 
             <div className="flex items-end justify-between gap-4">
               <span className="text-sm text-muted-foreground">{totalLabel}</span>
-              <span className="text-3xl font-bold tracking-tight text-primary">
+              <span className="text-3xl font-extrabold tracking-tight tabular-nums text-primary">
                 ₦{total}
               </span>
             </div>
@@ -105,7 +105,7 @@ export function PremiumReceipt({ title = 'Order Summary', items = [], total, tot
         {errorMessage && (
           <motion.div 
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            className="mt-4 rounded-2xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive break-words"
+            className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive break-words"
           >
             {errorMessage}
           </motion.div>
@@ -113,7 +113,7 @@ export function PremiumReceipt({ title = 'Order Summary', items = [], total, tot
 
         <div className="mt-6">
           <Button
-            className="group relative h-14 w-full overflow-hidden rounded-[20px] bg-primary text-base font-semibold text-primary-foreground shadow-[0_12px_24px_rgba(var(--primary),0.25)] transition-all hover:bg-primary/90 hover:shadow-[0_16px_32px_rgba(var(--primary),0.35)] active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100"
+            className="group relative h-13 w-full overflow-hidden rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-70 disabled:hover:scale-100"
             onClick={onConfirm}
             disabled={disabled || isBusy}
           >
@@ -152,10 +152,10 @@ export function PlanCard({ plan, selected, onClick }) {
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
       className={cn(
-        'group relative flex flex-col items-start justify-between gap-3 rounded-[24px] border p-5 text-left transition-all duration-300',
+        'group relative flex flex-col items-start justify-between gap-3 rounded-2xl border p-4 sm:p-5 text-left transition-all duration-200',
         selected
-          ? 'border-primary bg-primary/5 shadow-[0_8px_24px_rgba(var(--primary),0.15)] ring-1 ring-primary/50'
-          : 'border-border/60 bg-card/40 hover:border-border hover:bg-card hover:shadow-md'
+          ? 'border-primary bg-primary/5 shadow-md shadow-primary/15 ring-1 ring-primary/40'
+          : 'border-border bg-card hover:border-primary/40 hover:shadow-sm'
       )}
     >
       <div className="flex w-full items-start justify-between gap-2">
