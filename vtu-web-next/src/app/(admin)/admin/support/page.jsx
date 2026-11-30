@@ -237,7 +237,7 @@ export default function AdminSupportPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search support issues..."
-          className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-none transition-all focus:border-brand focus:ring-1 focus:ring-brand/50"
+          className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary/40"
         />
       </div>
       <select
@@ -246,7 +246,7 @@ export default function AdminSupportPage() {
           setStatus(event.target.value);
           setPage(1);
         }}
-        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
       >
         {STATUS_OPTIONS.map((value) => (
           <option key={value || 'all'} value={value}>{value ? startCase(value) : 'All Statuses'}</option>
@@ -348,7 +348,7 @@ export default function AdminSupportPage() {
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground font-medium pt-1">
                   <div className="flex items-center gap-1.5"><span className="opacity-70">Created:</span> {formatDateTime(item.created_at)}</div>
                   {item.created_by_email && <div className="flex items-center gap-1.5"><span className="opacity-70">By:</span> {item.created_by_email}</div>}
-                  {item.starts_at && <div className="flex items-center gap-1.5 text-brand"><span className="opacity-70 text-muted-foreground">Starts:</span> {formatDateTime(item.starts_at)}</div>}
+                  {item.starts_at && <div className="flex items-center gap-1.5 text-primary"><span className="opacity-70 text-muted-foreground">Starts:</span> {formatDateTime(item.starts_at)}</div>}
                   {item.ends_at && <div className="flex items-center gap-1.5 text-orange-500"><span className="opacity-70 text-muted-foreground">Ends:</span> {formatDateTime(item.ends_at)}</div>}
                 </div>
               </div>
@@ -405,7 +405,7 @@ export default function AdminSupportPage() {
                         minLength={6}
                         maxLength={2000}
                         placeholder="Enter the broadcast message detail..."
-                        className="w-full min-h-[120px] rounded-xl border border-input bg-secondary/30 px-4 py-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50 resize-y"
+                        className="w-full min-h-[120px] rounded-xl border border-input bg-secondary/30 px-4 py-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 resize-y"
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
                         disabled={isSaving}
@@ -418,7 +418,7 @@ export default function AdminSupportPage() {
                         <select
                           value={newLevel}
                           onChange={(e) => setNewLevel(e.target.value)}
-                          className="w-full h-11 rounded-xl border border-input bg-secondary/30 px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+                          className="w-full h-11 rounded-xl border border-input bg-secondary/30 px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
                           disabled={isSaving}
                         >
                           <option value="info">Info (Blue)</option>
@@ -433,7 +433,7 @@ export default function AdminSupportPage() {
                         <select
                           value={newIsActive ? 'active' : 'inactive'}
                           onChange={(e) => setNewIsActive(e.target.value === 'active')}
-                          className="w-full h-11 rounded-xl border border-input bg-secondary/30 px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+                          className="w-full h-11 rounded-xl border border-input bg-secondary/30 px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
                           disabled={isSaving}
                         >
                           <option value="active">Active (Live)</option>

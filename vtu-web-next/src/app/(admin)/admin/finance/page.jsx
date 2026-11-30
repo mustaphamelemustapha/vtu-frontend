@@ -152,7 +152,7 @@ export default function FinancePage() {
     <div className="space-y-6 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Financial Position</h1>
+          <h1 className="text-2xl font-bold text-foreground">Financial Position</h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Strict double-entry accounting overview separating revenue, operating costs, commissions, and liabilities.
           </p>
@@ -348,9 +348,9 @@ export default function FinancePage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* P&L SECTION */}
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800">
-          <div className="border-b border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-800 dark:bg-gray-800/50">
-            <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white flex items-center">
+        <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+          <div className="border-b border-gray-200 bg-secondary/40 px-6 py-4 border-border">
+            <h3 className="text-base font-semibold leading-6 text-foreground flex items-center">
               <Banknote className="mr-2 h-5 w-5 text-gray-400" />
               Profit & Loss (P&L)
             </h3>
@@ -359,9 +359,9 @@ export default function FinancePage() {
             <dl className="space-y-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-gray-500 dark:text-gray-400 font-medium">Service Revenue</dt>
-                <dd className="text-gray-900 dark:text-white font-semibold">{formatCurrency(data.revenue.actual)}</dd>
+                <dd className="text-foreground font-semibold">{formatCurrency(data.revenue.actual)}</dd>
               </div>
-              <div className="flex justify-between border-b border-gray-100 pb-4 dark:border-gray-800 relative group">
+              <div className="flex justify-between border-b border-border/70 pb-4 relative group">
                 <dt className="text-gray-500 dark:text-gray-400 flex items-center">
                   Estimated COGS (Provider Cost)
                   <span className="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-1.5 py-0.5 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20 dark:bg-yellow-900/30 dark:text-yellow-500">ESTIMATED</span>
@@ -370,8 +370,8 @@ export default function FinancePage() {
               </div>
               
               <div className="flex justify-between pt-2">
-                <dt className="text-gray-900 dark:text-white font-bold text-base">Gross Margin</dt>
-                <dd className="text-gray-900 dark:text-white font-bold text-base">{formatCurrency(data.gross_margin)}</dd>
+                <dt className="text-foreground font-bold text-base">Gross Margin</dt>
+                <dd className="text-foreground font-bold text-base">{formatCurrency(data.gross_margin)}</dd>
               </div>
               
               <div className="flex justify-between pt-4">
@@ -386,7 +386,7 @@ export default function FinancePage() {
                 <dt className="text-gray-500 dark:text-gray-400">Agent Commissions (2% Data Cashback)</dt>
                 <dd className="text-red-600 dark:text-red-400 font-medium">-{formatCurrency(data.agent_commission_expense || 0)}</dd>
               </div>
-              <div className="flex justify-between border-b border-gray-100 pb-4 dark:border-gray-800">
+              <div className="flex justify-between border-b border-border/70 pb-4">
                 <dt className="text-gray-500 dark:text-gray-400 flex items-center">
                   Estimated Payment Fees
                   <span className="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-1.5 py-0.5 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20 dark:bg-yellow-900/30 dark:text-yellow-500">ESTIMATED</span>
@@ -408,9 +408,9 @@ export default function FinancePage() {
         </div>
 
         {/* FINANCIAL POSITION SECTION */}
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800">
-          <div className="border-b border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-800 dark:bg-gray-800/50 flex justify-between items-center">
-            <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white flex items-center">
+        <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+          <div className="border-b border-gray-200 bg-secondary/40 px-6 py-4 border-border flex justify-between items-center">
+            <h3 className="text-base font-semibold leading-6 text-foreground flex items-center">
               <Scale className="mr-2 h-5 w-5 text-gray-400" />
               Financial Position (Balance Sheet)
             </h3>
@@ -418,21 +418,21 @@ export default function FinancePage() {
           <div className="px-6 py-6">
             <dl className="space-y-4 text-sm">
               {/* ASSETS */}
-              <div className="flex justify-between text-base font-semibold text-gray-900 dark:text-white border-b border-gray-100 pb-2 dark:border-gray-800">
+              <div className="flex justify-between text-base font-semibold text-foreground border-b border-border/70 pb-2">
                 <dt>Assets</dt>
                 <dd>{formatCurrency(data.company_assets.total + data.receivables)}</dd>
               </div>
               <div className="flex justify-between pl-4">
                 <dt className="text-gray-500 dark:text-gray-400">Company Assets (Providers)</dt>
-                <dd className="text-gray-900 dark:text-white font-medium">{formatCurrency(data.company_assets.total)}</dd>
+                <dd className="text-foreground font-medium">{formatCurrency(data.company_assets.total)}</dd>
               </div>
               <div className="flex justify-between pl-4 pb-4">
                 <dt className="text-gray-500 dark:text-gray-400">Receivables</dt>
-                <dd className="text-gray-900 dark:text-white font-medium">{formatCurrency(data.receivables)}</dd>
+                <dd className="text-foreground font-medium">{formatCurrency(data.receivables)}</dd>
               </div>
 
               {/* LIABILITIES */}
-              <div className="flex justify-between text-base font-semibold text-gray-900 dark:text-white border-b border-gray-100 pb-2 pt-2 dark:border-gray-800">
+              <div className="flex justify-between text-base font-semibold text-foreground border-b border-border/70 pb-2 pt-2">
                 <dt>Liabilities</dt>
                 <dd>{formatCurrency(data.customer_wallet_liability + data.business_debts)}</dd>
               </div>
@@ -446,17 +446,17 @@ export default function FinancePage() {
               </div>
 
               {/* EQUITY */}
-              <div className="flex justify-between text-base font-semibold text-gray-900 dark:text-white border-b border-gray-100 pb-2 pt-2 dark:border-gray-800">
+              <div className="flex justify-between text-base font-semibold text-foreground border-b border-border/70 pb-2 pt-2">
                 <dt>Equity</dt>
                 <dd>{formatCurrency(data.net_equity)}</dd>
               </div>
               <div className="flex justify-between pl-4">
                 <dt className="text-gray-500 dark:text-gray-400">Owner Capital</dt>
-                <dd className="text-gray-900 dark:text-white font-medium">{formatCurrency(data.owner_capital)}</dd>
+                <dd className="text-foreground font-medium">{formatCurrency(data.owner_capital)}</dd>
               </div>
               <div className="flex justify-between pl-4">
                 <dt className="text-gray-500 dark:text-gray-400">Accumulated Profit</dt>
-                <dd className="text-gray-900 dark:text-white font-medium">{formatCurrency(data.net_profit)}</dd>
+                <dd className="text-foreground font-medium">{formatCurrency(data.net_profit)}</dd>
               </div>
             </dl>
           </div>
@@ -487,9 +487,9 @@ export default function FinancePage() {
       </div>
       
       {/* PROVIDER ASSETS TABLE */}
-      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800">
-        <div className="border-b border-gray-200 bg-gray-50 px-6 py-4 dark:border-gray-800 dark:bg-gray-800/50">
-          <h3 className="text-base font-semibold leading-6 text-gray-900 dark:text-white flex items-center">
+      <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+        <div className="border-b border-gray-200 bg-secondary/40 px-6 py-4 border-border">
+          <h3 className="text-base font-semibold leading-6 text-foreground flex items-center">
             <Building className="mr-2 h-5 w-5 text-gray-400" />
             Company Assets (Provider Balances)
           </h3>
@@ -506,14 +506,14 @@ export default function FinancePage() {
                 <li key={index} className="flex items-center justify-between gap-x-6 px-6 py-4">
                   <div className="min-w-0">
                     <div className="flex items-start gap-x-3">
-                      <p className="text-sm font-semibold leading-6 text-gray-900 dark:text-white">{provider.name}</p>
+                      <p className="text-sm font-semibold leading-6 text-foreground">{provider.name}</p>
                       <p className="rounded-md whitespace-nowrap mt-0.5 px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-green-50 text-green-700 ring-green-600/20">
                         {provider.type}
                       </p>
                     </div>
                   </div>
                   <div className="flex flex-none items-center gap-x-4">
-                    <p className="text-sm font-medium leading-6 text-gray-900 dark:text-white">{formatCurrency(provider.balance)}</p>
+                    <p className="text-sm font-medium leading-6 text-foreground">{formatCurrency(provider.balance)}</p>
                   </div>
                 </li>
               ))
@@ -524,9 +524,9 @@ export default function FinancePage() {
       {/* RECORD CAPITAL / DEBT MODAL */}
       {showLedgerModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-gray-900 shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Record Balance Sheet Entry</h3>
+          <div className="w-full max-w-md rounded-2xl bg-card shadow-2xl border border-border overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+              <h3 className="text-lg font-bold text-foreground">Record Balance Sheet Entry</h3>
               <button
                 onClick={() => setShowLedgerModal(false)}
                 className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
@@ -555,7 +555,7 @@ export default function FinancePage() {
                 <select
                   value={ledgerForm.category}
                   onChange={(e) => handleCategoryChange(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="owner_capital">Owner Capital (Equity Inflow)</option>
                   <option value="owner_withdrawal">Owner Withdrawal (Drawings Outflow)</option>
@@ -581,7 +581,7 @@ export default function FinancePage() {
                   placeholder="e.g. 50000"
                   value={ledgerForm.amount}
                   onChange={(e) => setLedgerForm({ ...ledgerForm, amount: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -595,7 +595,7 @@ export default function FinancePage() {
                   placeholder="e.g. Mustapha Mele"
                   value={ledgerForm.party}
                   onChange={(e) => setLedgerForm({ ...ledgerForm, party: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -608,7 +608,7 @@ export default function FinancePage() {
                   placeholder="e.g. Initial SMEPlug balance funding"
                   value={ledgerForm.description}
                   onChange={(e) => setLedgerForm({ ...ledgerForm, description: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
 
@@ -616,7 +616,7 @@ export default function FinancePage() {
                 <button
                   type="button"
                   onClick={() => setShowLedgerModal(false)}
-                  className="rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>

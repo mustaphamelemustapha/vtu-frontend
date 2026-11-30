@@ -23,11 +23,13 @@ export default function AdminPromosPage() {
     target_audience: 'ALL'
   });
   const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState({ type: '', message: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFeedback({ type: '', message: '' });
     if (!promoForm.code || !promoForm.discount_amount) {
-      alert("Code and discount amount are required.");
+      setFeedback({ type: 'error', message: 'Code and discount amount are required.' });
       return;
     }
     
@@ -45,13 +47,21 @@ export default function AdminPromosPage() {
         applicable_plan_size: promoForm.applicable_plan_size,
         target_audience: promoForm.target_audience
       });
-      alert("Promo code created successfully!");
+      setFeedback({ type: 'success', message: `Promo code "${promoForm.code.toUpperCase()}" created successfully!` });
       setPromoForm({
-        max_uses_per_user: 1, max_total_uses: 100, is_active: true,
-        applicable_network: 'ALL', applicable_plan_size: 'ALL', target_audience: 'ALL'
+        code: '',
+        description: '',
+        discount_amount: '',
+        is_percentage: false,
+        max_uses_per_user: 1,
+        max_total_uses: 100,
+        is_active: true,
+        applicable_network: 'ALL',
+        applicable_plan_size: 'ALL',
+        target_audience: 'ALL',
       });
     } catch (err) {
-      alert(err?.message || "Failed to create promo code.");
+      setFeedback({ type: 'error', message: err?.message || 'Failed to create promo code.' });
     } finally {
       setBusy(false);
     }
@@ -65,6 +75,18 @@ export default function AdminPromosPage() {
         description="Create and manage promotional discount codes."
       />
 
+      {feedback.message && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm font-semibold ${
+            feedback.type === 'success'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : 'border-destructive/30 bg-destructive/10 text-destructive'
+          }`}
+        >
+          {feedback.message}
+        </div>
+      )}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -73,7 +95,7 @@ export default function AdminPromosPage() {
         <Card className="border-border/50 bg-card/50 backdrop-blur-xl shadow-sm rounded-3xl overflow-hidden max-w-2xl">
           <CardHeader className="border-b border-border/50 bg-secondary/20 pb-5 pt-6 px-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-brand/10 text-brand">
+              <div className="p-2 rounded-xl bg-primary/10 text-primary">
                 <Ticket className="w-5 h-5" />
               </div>
               <div>
