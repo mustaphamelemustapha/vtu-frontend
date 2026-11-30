@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { Eye, PauseCircle, PlayCircle, RefreshCw, Wallet, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDownCircle, Eye, RefreshCw, Trash2, Users, Wallet, X, ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import {
   adminGetAgents,
   adminActivateUser,
@@ -28,8 +29,6 @@ function AdminAgentsPageContent() {
   // URL State
   const page = parseInt(searchParams.get('page') || '1', 10);
   const search = searchParams.get('search') || '';
-  const role = searchParams.get('role') || 'all';
-  const status = searchParams.get('status') || 'all';
     
   // Component State
   const [users, setUsers] = useState([]);
@@ -49,7 +48,7 @@ function AdminAgentsPageContent() {
       if (query !== search) {
         updateURL({ search: query, page: 1 });
       }
-    }, 300);
+    }, 250);
     return () => clearTimeout(timer);
   }, [query, search]); // eslint-disable-next-line react-hooks/exhaustive-deps
 
@@ -72,9 +71,8 @@ function AdminAgentsPageContent() {
     setLoading(true);
     try {
       const response = await adminGetAgents({ 
-        q: search || undefined, 
         page, 
-        page_size: 50 
+        page_size: 200 
       });
       if (activeRequestRef.current !== requestId) return;
       setUsers(Array.isArray(response?.items) ? response.items : []);
@@ -84,7 +82,7 @@ function AdminAgentsPageContent() {
         setLoading(false);
       }
     }
-  }, [search, page]);
+  }, [page]);
 
   useEffect(() => {
     loadUsers().catch(() => setLoading(false));
@@ -138,66 +136,154 @@ function AdminAgentsPageContent() {
     }
   }, [confirmAction, loadUsers, selectedUser?.id]);
 
+  const filteredUsers = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter((u) => {
+      const name = String(u.name || '').toLowerCase();
+      const email = String(u.email || '').toLowerCase();
+      const phone = String(u.phone || '').toLowerCase();
+      return name.includes(q) || email.includes(q) || phone.includes(q);
+    });
+  }, [users, query]);
+
+  const agentStats = useMemo(() => {
+    let totalBalance = 0;
+    let totalSalesGb = 0;
+    for (const u of users) {
+      totalBalance += Number(u.wallet_balance || 0);
+      totalSalesGb += Number(u.cumulative_sales_gb || 0);
+    }
+    return { totalBalance, totalSalesGb };
+  }, [users]);
+
   const columns = useMemo(() => [
-    { key: 'full_name', label: 'Name', render: (row) => row.name },
-    { key: 'email', label: 'Email' },
-    { key: 'phone_number', label: 'Phone', render: (row) => row.phone },
+    {
+      key: 'name',
+      label: 'Agent',
+      render: (row) => (
+        <div className="min-w-[180px]">
+          <div className="font-bold text-foreground">{row.name || 'Unknown'}</div>
+          <div className="truncate text-xs text-muted-foreground">{row.email || '—'}</div>
+          <div className="font-mono text-[11px] text-muted-foreground">{row.phone || '—'}</div>
+        </div>
+      ),
+    },
     {
       key: 'wallet_balance',
-      label: 'Wallet balance',
-      render: (row) => <span className="font-medium">₦{formatMoney(row.wallet_balance || 0)}</span>,
+      label: 'Wallet Balance',
+      render: (row) => (
+        <span className="font-bold tabular-nums text-foreground whitespace-nowrap">
+          ₦{formatMoney(row.wallet_balance || 0)}
+        </span>
+      ),
     },
     {
       key: 'cumulative_sales_gb',
       label: 'Sales Vol (GB)',
-      render: (row) => <span className="font-semibold text-emerald-600">{Number(row.cumulative_sales_gb || 0).toFixed(2)} GB</span>,
+      render: (row) => (
+        <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2 py-0.5 text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+          {Number(row.cumulative_sales_gb || 0).toFixed(2)} GB
+        </span>
+      ),
     },
-    { key: 'upgraded_at', label: 'Upgraded On', render: (row) => <span className="text-muted-foreground">{formatDateTime(row.upgraded_at)}</span> },
-  ], []);
+    {
+      key: 'upgraded_at',
+      label: 'Upgraded On',
+      render: (row) => <span className="text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(row.upgraded_at)}</span>,
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (row) => (
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <Button variant="secondary" size="sm" className="h-8 rounded-lg px-2.5 text-xs font-semibold" onClick={() => openUser(row)}>
+            <Eye className="mr-1 h-3.5 w-3.5" />
+            View
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-lg border-border px-2.5 text-xs font-semibold"
+            onClick={() => setConfirmAction({ type: 'set_customer', user: row })}
+            title="Demote agent back to customer"
+          >
+            <ArrowDownCircle className="mr-1 h-3.5 w-3.5 text-amber-500" />
+            Demote
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => setConfirmAction({ type: 'delete', user: row })}
+            title="Delete agent account"
+            aria-label="Delete agent account"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      ),
+    },
+  ], [openUser]);
 
-  const totalPages = Math.ceil(total / 50);
+  const totalPages = Math.ceil(total / 200);
 
   return (
     <div className="space-y-5 pb-8">
       <AdminPageHeader
+        eyebrow="Operations"
         title="Agents management"
-        description="Review accounts, and suspend or re-enable users with confirmation."
+        description="Monitor active VTU agents, inspect wallet liquidity & data sales volume, or adjust tier roles."
         actions={(
-          <Button variant="secondary" onClick={loadUsers} disabled={loading}>
-            <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-            Refresh agents
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" className="rounded-xl border-border bg-card">
+              <Link href="/admin/users">Promote User →</Link>
+            </Button>
+            <Button variant="secondary" onClick={loadUsers} disabled={loading}>
+              <RefreshCw className={loading ? 'mr-1.5 h-4 w-4 animate-spin' : 'mr-1.5 h-4 w-4'} />
+              Refresh
+            </Button>
+          </div>
         )}
       />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Agents</div>
+            <div className="mt-1 text-2xl font-extrabold tabular-nums text-foreground">{total}</div>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Users className="h-5 w-5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Agent Wallet Total</div>
+            <div className="mt-1 text-2xl font-extrabold tabular-nums text-foreground">₦{formatMoney(agentStats.totalBalance)}</div>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+            <Wallet className="h-5 w-5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Cumulative Data Sales</div>
+            <div className="mt-1 text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{agentStats.totalSalesGb.toFixed(2)} GB</div>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+            <Database className="h-5 w-5" />
+          </div>
+        </div>
+      </div>
 
       <FilterBar
         searchValue={query}
         onSearchChange={setQuery}
-        searchPlaceholder="Search by name, email, or phone"
-      >
-        <select
-          value={role}
-          onChange={(e) => updateURL({ role: e.target.value, page: 1 })}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-        >
-          <option value="all">All Tiers</option>
-          <option value="customer">Customer</option>
-          <option value="agent">Agent</option>
-          <option value="ambassador">Ambassador</option>
-          <option value="admin">Admin</option>
-        </select>
-        <select
-          value={status}
-          onChange={(e) => updateURL({ status: e.target.value, page: 1 })}
-          className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-        >
-          <option value="all">All Statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
-        </select>
-      </FilterBar>
+        searchPlaceholder="Filter agents by name, email, or phone"
+      />
 
-      <AdminTable columns={columns} rows={users} empty={loading ? 'Loading users...' : 'No agents found.'} />
+      <AdminTable columns={columns} rows={filteredUsers} empty={loading ? 'Loading agents...' : 'No agents found.'} />
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
@@ -233,8 +319,8 @@ function AdminAgentsPageContent() {
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-card border shadow-xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-5 py-4">
               <div>
-                <h2 className="text-lg font-semibold">User Details</h2>
-                <p className="text-sm text-muted-foreground">Detailed view for {selectedUser.full_name}</p>
+                <h2 className="text-lg font-semibold">Agent Details</h2>
+                <p className="text-sm text-muted-foreground">Detailed view for {selectedDetails?.user?.full_name || selectedUser.name || selectedUser.email}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSelectedUser(null)}>
                 <X className="h-5 w-5" />
@@ -242,14 +328,14 @@ function AdminAgentsPageContent() {
             </div>
             
             <div className="space-y-6 p-5">
-              <div className="flex items-center justify-between gap-3 rounded-xl border bg-secondary/50 p-4">
+              <div className="flex flex-col gap-3 rounded-xl border bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h3 className="text-base font-semibold text-foreground">{selectedUser.full_name}</h3>
+                  <h3 className="text-base font-semibold text-foreground">{selectedDetails?.user?.full_name || selectedUser.name || 'Agent'}</h3>
                   <p className="text-sm text-muted-foreground">{selectedUser.email}</p>
-                  <p className="text-sm text-muted-foreground">{selectedUser.phone_number}</p>
+                  <p className="text-sm text-muted-foreground">{selectedDetails?.user?.phone_number || selectedUser.phone || '—'}</p>
                 </div>
                 <div className="text-right space-y-2">
-                  <div><StatusBadge status={selectedUser.is_active ? 'active' : 'suspended'} /></div>
+                  <div><StatusBadge status={(selectedDetails?.user?.is_active ?? true) ? 'active' : 'suspended'} /></div>
                   <div className="pt-2 flex flex-col gap-2 items-end">
                     <div className="flex gap-2">
                       <Button
@@ -431,6 +517,8 @@ function AdminAgentsPageContent() {
             ? 'Approve API'
             : confirmAction?.type === 'suspend_developer'
             ? 'Suspend API'
+            : confirmAction?.type?.startsWith('set_')
+            ? 'Confirm Role Change'
             : 'Activate user'
         }
         variant={confirmAction?.type === 'delete' || confirmAction?.type === 'suspend_developer' ? 'destructive' : 'default'}
@@ -442,7 +530,6 @@ function AdminAgentsPageContent() {
   );
 }
 
-import { Suspense } from 'react';
 export default function AdminAgentsPage() {
   return (
     <Suspense fallback={<div className="p-8 text-center text-sm text-muted-foreground">Loading Agents...</div>}>
