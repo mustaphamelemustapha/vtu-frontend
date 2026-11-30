@@ -13,9 +13,11 @@ import {
   Headphones,
   Menu,
   MessageCircle,
+  Moon,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Sun,
   Tv2,
   X,
   Wifi,
@@ -255,6 +257,16 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const toggleTheme = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.add(next);
+    try {
+      localStorage.setItem('axis-theme', next);
+    } catch {}
+  };
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -281,30 +293,50 @@ function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-4 sm:flex">
+          <div className="hidden items-center gap-3 sm:flex">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
+              <Moon className="block h-4 w-4 text-primary dark:hidden" />
+            </button>
             <Link
               href="/documentation"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors mr-1"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
             >
-              <Code2 className="w-3.5 h-3.5" />
+              <Code2 className="h-3.5 w-3.5" />
               <span>Developer API</span>
             </Link>
-            <Button asChild variant="secondary" className="h-11 rounded-full border-border bg-card px-5 text-muted-foreground hover:bg-secondary">
+            <Button asChild variant="secondary" className="h-11 rounded-full border-border bg-card px-5 text-foreground hover:bg-secondary">
               <Link href="/login">Sign In</Link>
             </Button>
-            <Button asChild className="h-11 rounded-full bg-primary px-5 text-primary-foreground shadow-sm shadow-blue-200 hover:bg-primary/90">
+            <Button asChild className="h-11 rounded-full bg-primary px-5 text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90">
               <Link href="/register">Get Started</Link>
             </Button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted-foreground lg:hidden"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground sm:hidden"
+            >
+              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
+              <Moon className="block h-4 w-4 text-primary dark:hidden" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted-foreground"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </header>
       <MobileMenu open={open} onClose={() => setOpen(false)} />
@@ -364,15 +396,15 @@ function Hero() {
               custom={0.24}
               className="mt-6 flex flex-col sm:flex-row w-full sm:w-auto gap-3 sm:gap-4 items-stretch sm:items-center justify-center lg:justify-start"
             >
-              <Button asChild className="h-12 sm:h-14 w-full sm:w-auto rounded-full bg-primary px-6 sm:px-8 text-sm sm:text-base font-semibold text-primary-foreground shadow-lg shadow-blue-500/25 hover:bg-primary/90 transition-all hover:scale-105">
+              <Button asChild className="h-12 sm:h-14 w-full sm:w-auto rounded-full bg-primary px-6 sm:px-8 text-sm sm:text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all hover:scale-105">
                 <Link href="/register" className="inline-flex items-center justify-center gap-2">
                   <span>Create Free Account</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-12 sm:h-14 w-full sm:w-auto rounded-full border-white/10 bg-slate-900/80 hover:bg-slate-800 text-white px-6 sm:px-7 text-sm sm:text-base font-semibold shadow-md backdrop-blur-md transition-all hover:scale-105">
+              <Button asChild variant="outline" className="h-12 sm:h-14 w-full sm:w-auto rounded-full border-border bg-card hover:bg-secondary text-foreground px-6 sm:px-7 text-sm sm:text-base font-semibold shadow-sm transition-all hover:scale-105">
                 <Link href="/documentation" className="inline-flex items-center justify-center gap-2">
-                  <Code2 className="h-4 w-4 text-emerald-400" />
+                  <Code2 className="h-4 w-4 text-primary" />
                   <span>Developer API &amp; Docs</span>
                 </Link>
               </Button>
@@ -667,28 +699,28 @@ function HowItWorksSection() {
   const steps = role === 'retail' ? retailSteps : developerSteps;
 
   return (
-    <section id="how-it-works" className="bg-[#090c14] px-4 py-20 sm:py-24 sm:px-6 lg:px-8 border-t border-white/5 w-full max-w-full overflow-hidden">
+    <section id="how-it-works" className="bg-secondary/40 px-4 py-20 sm:py-24 sm:px-6 lg:px-8 border-y border-border w-full max-w-full overflow-hidden">
       <div className="mx-auto max-w-7xl">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary mb-3">
             <span>Simple 3-Step Process</span>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Get up and running in minutes
           </h2>
-          <p className="mt-4 text-slate-400 text-sm sm:text-base leading-relaxed">
+          <p className="mt-4 text-muted-foreground text-sm sm:text-base leading-relaxed">
             Whether you are selling data bundles to friends and family, or automating your entire VTU website through our gateway switch.
           </p>
 
           {/* Toggle between Retail and Developer */}
-          <div className="mt-8 flex flex-col sm:inline-flex sm:flex-row p-1.5 rounded-2xl bg-slate-900 border border-white/10 shadow-lg max-w-full mx-auto gap-1 sm:gap-0">
+          <div className="mt-8 flex flex-col sm:inline-flex sm:flex-row p-1.5 rounded-2xl bg-card border border-border shadow-sm max-w-full mx-auto gap-1 sm:gap-0">
             <button
               type="button"
               onClick={() => setRole('retail')}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all text-center ${
                 role === 'retail'
-                  ? 'bg-primary text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               For Everyday Users &amp; Resellers
@@ -698,8 +730,8 @@ function HowItWorksSection() {
               onClick={() => setRole('developer')}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all text-center ${
                 role === 'developer'
-                  ? 'bg-primary text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               For Developers &amp; VTU Portals
@@ -712,19 +744,19 @@ function HowItWorksSection() {
           {steps.map((s, idx) => (
             <div
               key={idx}
-              className="relative rounded-3xl bg-slate-900/70 border border-white/10 p-5 sm:p-8 shadow-xl backdrop-blur-xl hover:border-primary/40 hover:bg-slate-900/90 transition-all duration-300 group flex flex-col justify-between"
+              className="relative rounded-3xl bg-card border border-border p-5 sm:p-8 shadow-sm hover:border-primary/40 hover:shadow-md transition-all duration-300 group flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <span className="text-4xl font-extrabold text-white/20 group-hover:text-primary/60 font-mono transition-colors">
+                  <span className="text-4xl font-extrabold text-muted-foreground/25 group-hover:text-primary/60 font-mono transition-colors">
                     {s.num}
                   </span>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
                     {s.tag}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3">{s.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">{s.desc}</p>
+                <h3 className="text-xl font-bold text-foreground mb-3">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
               </div>
             </div>
           ))}
@@ -733,15 +765,15 @@ function HowItWorksSection() {
         {/* Action beneath steps */}
         <div className="mt-12 text-center">
           {role === 'retail' ? (
-            <Button asChild className="rounded-full bg-primary text-white hover:bg-primary/90 px-8 h-12 text-sm font-semibold shadow-lg shadow-blue-500/20">
+            <Button asChild className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 h-12 text-sm font-semibold shadow-lg shadow-primary/20">
               <Link href="/register">Create Free Retail Account →</Link>
             </Button>
           ) : (
             <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button asChild className="rounded-full bg-primary text-white hover:bg-primary/90 px-8 h-12 text-sm font-semibold shadow-lg shadow-blue-500/20">
+              <Button asChild className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 h-12 text-sm font-semibold shadow-lg shadow-primary/20">
                 <Link href="/documentation">Open Full API Documentation →</Link>
               </Button>
-              <Button asChild variant="outline" className="rounded-full border-white/10 bg-white/5 hover:bg-white/10 text-white px-6 h-12 text-sm font-semibold">
+              <Button asChild variant="outline" className="rounded-full border-border bg-card hover:bg-secondary text-foreground px-6 h-12 text-sm font-semibold">
                 <Link href="/register">Get Free Sandbox API Key</Link>
               </Button>
             </div>
@@ -940,42 +972,42 @@ function FaqSection() {
 function Footer() {
   const brand = useBrand();
   return (
-    <footer className="border-t border-white/10 bg-black px-4 py-16 text-slate-300 sm:px-6 lg:px-8">
+    <footer className="border-t border-border bg-card px-4 py-16 text-muted-foreground sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <BrandLogo className="[&_span]:text-white" />
-            <p className="mt-5 max-w-xl text-sm leading-7 text-slate-300">
+            <BrandLogo />
+            <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
               {brand.name} helps users buy airtime, data, and everyday utility services while keeping wallet funding and transaction records clear.
             </p>
-            <div className="mt-5 flex items-center gap-3 text-sm text-slate-200">
+            <div className="mt-5 flex items-center gap-3 text-sm text-foreground">
               <span className="h-2 w-2 rounded-full bg-primary" />
-              <a href={`mailto:${brand.supportEmail}`} className="hover:text-white">{brand.supportEmail}</a>
+              <a href={`mailto:${brand.supportEmail}`} className="hover:text-primary">{brand.supportEmail}</a>
             </div>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2">
             <div>
-              <div className="text-sm font-semibold text-white">{brand.name}</div>
+              <div className="text-sm font-semibold text-foreground">{brand.name}</div>
               <div className="mt-4 space-y-3 text-sm">
-                <div><a href="#services" className="hover:text-white">What you can do</a></div>
-                <div><a href="#trust" className="hover:text-white">Why choose us</a></div>
-                <div><a href="#about" className="hover:text-white">About</a></div>
-                <div><a href="#faq" className="hover:text-white">FAQ</a></div>
-                <div><Link href="/developer/docs" className="hover:text-white">Developer Docs</Link></div>
+                <div><a href="#services" className="hover:text-foreground">What you can do</a></div>
+                <div><a href="#trust" className="hover:text-foreground">Why choose us</a></div>
+                <div><a href="#about" className="hover:text-foreground">About</a></div>
+                <div><a href="#faq" className="hover:text-foreground">FAQ</a></div>
+                <div><Link href="/documentation" className="hover:text-foreground">Developer Docs</Link></div>
               </div>
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">Policies</div>
+              <div className="text-sm font-semibold text-foreground">Policies</div>
               <div className="mt-4 space-y-3 text-sm">
-                <div><Link href="/terms" className="hover:text-white">Terms &amp; Conditions</Link></div>
-                <div><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></div>
+                <div><Link href="/terms" className="hover:text-foreground">Terms &amp; Conditions</Link></div>
+                <div><Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link></div>
               </div>
             </div>
           </div>
         </div>
-        <Separator className="my-10 bg-white/10" />
-        <div className="flex flex-col gap-4 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
+        <Separator className="my-10 bg-border" />
+        <div className="flex flex-col gap-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div>© 2026 {brand.name}. Powered by {brand.publisher}.</div>
           <div className="flex gap-4">
             <span>Official web platform</span>

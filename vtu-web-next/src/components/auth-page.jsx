@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Moon, Sun } from 'lucide-react';
 import { apiFetch, clearAuth, getToken, loginRequest, registerRequest, setAuthTokens, setProfile, warmBackend } from '@/lib/api';
 import { getActiveBrand } from '@/lib/brand';
 
@@ -68,9 +69,9 @@ const CreateIcon = () => (
 function InputField({ icon, children, label }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[13px] font-medium text-slate-300">{label}</label>
+      <label className="text-[13px] font-semibold text-foreground/90">{label}</label>
       <div className="relative">
-        <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+        <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
           {icon}
         </div>
         {children}
@@ -159,55 +160,80 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
     }
   };
 
+  const toggleTheme = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.add(next);
+    try {
+      localStorage.setItem('axis-theme', next);
+    } catch {}
+  };
+
   /* shared input classes */
   const inputCls =
-    'w-full h-[46px] rounded-lg border border-slate-700 bg-slate-800/60 pl-10 pr-4 text-[14px] text-slate-100 placeholder:text-slate-500 caret-blue-400 shadow-none outline-none transition-all duration-150 hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20';
+    'w-full h-[46px] rounded-xl border border-border bg-secondary/50 pl-10 pr-4 text-[14px] text-foreground placeholder:text-muted-foreground/70 caret-primary shadow-none outline-none transition-all duration-150 hover:border-primary/40 focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/20';
 
   const brand = getActiveBrand();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="relative min-h-screen bg-background text-foreground">
+      {/* Subtle brand ambient glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/10 via-primary/5 to-transparent" />
 
-      {/* ─── Minimal navbar (register page only — Amigo style) ─── */}
-      {isRegister ? null : (
-        <header className="border-b border-slate-800/60 bg-slate-900/40 backdrop-blur-md">
-          <div className="mx-auto flex h-12 max-w-md items-center justify-between px-4">
-            <Link href="/" className="text-[15px] font-bold text-white tracking-tight">
-              {brand.name}
-            </Link>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-all hover:bg-blue-500 active:scale-[0.97]"
-              >
-                <CreateIcon /> Create account
-              </Link>
+      {/* ─── Clean Top Navbar ─── */}
+      <header className="relative z-10 border-b border-border/80 bg-card/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-secondary ring-1 ring-border">
+              <img src={brand.icon} alt={brand.name} className="h-full w-full object-contain" />
             </div>
+            <span className="text-sm font-bold tracking-tight text-foreground">{brand.name}</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
+              <Moon className="block h-4 w-4 text-primary dark:hidden" />
+            </button>
+            <Link
+              href={isRegister ? '/login' : '/register'}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:opacity-95 active:scale-[0.98]"
+            >
+              {isRegister ? <LoginIcon /> : <CreateIcon />}
+              <span>{isRegister ? 'Sign in' : 'Create account'}</span>
+            </Link>
           </div>
-        </header>
-      )}
+        </div>
+      </header>
 
       {/* ─── Centered form ─── */}
       <div
-        className={`flex min-h-[calc(100vh-49px)] items-center justify-center px-4 py-10 transition-all duration-200 ease-out ${
+        className={`relative z-10 flex min-h-[calc(100vh-57px)] items-center justify-center px-4 py-10 transition-all duration-200 ease-out ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
         }`}
       >
-        <div className="w-full max-w-[420px]">
+        <div className="w-full max-w-[430px]">
 
           {/* ─── Card ─── */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-6 py-8 shadow-2xl shadow-black/30 sm:px-8 sm:py-10">
+          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl shadow-black/5 dark:shadow-black/30">
+            <div className="h-1.5 w-full bg-gradient-to-r from-primary via-primary to-accent" />
+            <div className="px-6 py-8 sm:px-8 sm:py-9">
 
             {/* Logo + heading */}
-            <div className="text-center mb-7">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 ring-1 ring-slate-700 overflow-hidden">
-                <img src={brand.icon} alt={brand.name} className="h-8 w-8 object-contain rounded-lg" />
+            <div className="mb-7 text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-secondary ring-1 ring-border">
+                <img src={brand.icon} alt={brand.name} className="h-8 w-8 rounded-lg object-contain" />
               </div>
-              <h1 className="text-[22px] font-semibold text-white tracking-[-0.02em]">
+              <h1 className="text-[22px] font-bold tracking-[-0.02em] text-foreground">
                 {isRegister ? 'Create your account' : 'Welcome back'}
               </h1>
-              <p className="mt-1 text-[13px] text-slate-400">
-                {isRegister ? "A few details and you're in" : `Sign in to your ${brand.name} account`}
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                {isRegister ? `Join ${brand.name} in under 30 seconds` : `Sign in to your ${brand.name} workspace`}
               </p>
             </div>
 
@@ -278,12 +304,12 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
                   {/* Referral code */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-[13px] font-medium text-slate-300">Referral code</label>
-                      <span className="text-[11px] text-slate-500 font-medium">Optional</span>
+                      <label className="text-[13px] font-semibold text-foreground/90">Referral code</label>
+                      <span className="text-[11px] font-medium text-muted-foreground">Optional</span>
                     </div>
                     <div className="relative">
-                      <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
-                        <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                         </svg>
                       </div>
@@ -342,8 +368,8 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
 
                   {/* Trouble signing in */}
                   <div className="flex items-center justify-between text-[12px]">
-                    <span className="text-slate-500">Trouble signing in?</span>
-                    <Link href="/forgot-password" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">
+                    <span className="text-muted-foreground">Trouble signing in?</span>
+                    <Link href="/forgot-password" className="font-semibold text-primary transition-colors hover:underline">
                       Forgot password
                     </Link>
                   </div>
@@ -352,7 +378,7 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
 
               {/* Error */}
               {error && (
-                <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-2.5 text-[13px] text-rose-300">
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-[13px] font-medium text-destructive">
                   {error}
                 </div>
               )}
@@ -361,7 +387,7 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 h-[46px] text-[14px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-150 hover:bg-blue-500 hover:shadow-blue-500/25 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-150 hover:opacity-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -378,23 +404,24 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
             </form>
 
             {/* Footer text */}
-            <div className="mt-5 text-center text-[12px] text-slate-400 leading-5">
+            <div className="mt-5 text-center text-[12px] leading-5 text-muted-foreground">
               {isRegister ? (
                 <>
                   By creating an account you agree to our{' '}
-                  <Link href="/terms" className="text-blue-400 hover:text-blue-300 transition-colors">Terms</Link>
+                  <Link href="/terms" className="font-medium text-primary hover:underline">Terms</Link>
                   {' '}and{' '}
-                  <Link href="/privacy" className="text-blue-400 hover:text-blue-300 transition-colors">Privacy Policy</Link>.
+                  <Link href="/privacy" className="font-medium text-primary hover:underline">Privacy Policy</Link>.
                   <br />
                   Already have one?{' '}
-                  <Link href="/login" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">Sign in</Link>
+                  <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
                 </>
               ) : (
                 <>
                   New to {brand.name}?{' '}
-                  <Link href="/register" className="text-blue-400 hover:text-blue-300 transition-colors font-medium">Create an account</Link>
+                  <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link>
                 </>
               )}
+            </div>
             </div>
           </div>
         </div>
