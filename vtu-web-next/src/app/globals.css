@@ -2,8 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+html[data-brand='kullomadata'] {
+  --primary: 263 70% 42%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 38 92% 50%;
+  --accent-foreground: 222 47% 11%;
+  --ring: 263 70% 42%;
+}
+
+html.dark[data-brand='kullomadata'] {
+  --primary: 263 75% 60%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 38 92% 55%;
+  --accent-foreground: 222 47% 11%;
+  --ring: 263 75% 60%;
+}
+
+html[data-brand='mzdata'] {
+  --primary: 210 73% 15%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 160 84% 39%;
+  --accent-foreground: 0 0% 100%;
+  --ring: 160 84% 39%;
+}
+
+html.dark[data-brand='mzdata'] {
+  --primary: 160 84% 39%;
+  --primary-foreground: 210 73% 10%;
+  --accent: 210 73% 24%;
+  --accent-foreground: 0 0% 100%;
+  --ring: 160 84% 39%;
+}
+
+html[data-brand='meledata'] {
+  --primary: 219 90% 43%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 193 100% 50%;
+  --accent-foreground: 222 47% 11%;
+  --ring: 219 90% 43%;
+}
+
+html.dark[data-brand='meledata'] {
+  --primary: 217 91% 58%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 193 100% 50%;
+  --accent-foreground: 222 47% 11%;
+  --ring: 217 91% 58%;
+}
+
 :root {
-  --background: 36 38% 97%;
+  color-scheme: light dark;
+  --background: 210 25% 98%;
   --foreground: 222 47% 11%;
   --card: 0 0% 100%;
   --card-foreground: 222 47% 11%;

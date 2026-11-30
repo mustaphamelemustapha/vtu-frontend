@@ -15,15 +15,20 @@ import {
   Headphones,
   LogOut,
   Menu,
+  Moon,
   Package2,
+  Plus,
   Search,
   Settings2,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Sun,
   Tv2,
   UserCircle2,
   Users,
+  Wallet,
+  Wifi,
   X,
   Zap,
 } from 'lucide-react';
@@ -61,7 +66,6 @@ const mobileSettingsMenu = [
   { label: 'Profile', href: '/profile', icon: UserCircle2 },
   { label: 'Security', href: '/profile#security', icon: ShieldCheck },
   { label: 'Support', href: '/support', icon: Headphones },
-  { label: 'WhatsApp Channel', href: 'https://whatsapp.com/channel/0029VbCanujEawdvqLAYu83T', icon: Headphones, external: true },
 ];
 
 function MobileMenuLink({ item, activePath }) {
@@ -226,72 +230,136 @@ export function AppShell({ children }) {
   const initials = brandInitials(profile);
 
   return (
-    <div className="axis-shell grid min-h-screen lg:grid-cols-[280px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-card p-5 text-card-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
-        <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-secondary px-4 py-3">
-          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+    <div className="axis-shell grid min-h-screen lg:grid-cols-[268px_minmax(0,1fr)]">
+      <aside className="hidden border-r border-border bg-card p-4 text-card-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
+        <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-secondary/70 px-3.5 py-2.5 transition hover:bg-secondary">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border">
             <img src={brand.icon} alt={brand.name} className="h-full w-full object-contain rounded-xl" />
           </div>
-          <div>
-            <div className="text-sm font-semibold text-foreground">{brand.name}</div>
-            <div className="text-xs text-muted-foreground">{brand.tagline}</div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold tracking-tight text-foreground">{brand.name}</div>
+            <div className="truncate text-[11px] text-muted-foreground">{brand.tagline}</div>
           </div>
         </Link>
 
-        <nav className="mt-8 space-y-2">
-          {desktopNav.map((item) => {
-            const Icon = item.icon;
-            const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
-            if (item.external) {
+        <Link
+          href="/wallet"
+          className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:opacity-95"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Fund Wallet</span>
+        </Link>
+
+        <nav aria-label="Main navigation" className="mt-5 space-y-1">
+          {desktopNav
+            .filter((item) => item.href !== '/developer' && item.href !== '/docs')
+            .map((item) => {
+              const Icon = item.icon;
+              const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
+              if (item.external) {
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                  >
+                    <Icon className="h-4 w-4 text-muted-foreground" />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              }
               return (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition border-transparent text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground'
+                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition',
+                    active
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm shadow-primary/20'
+                      : 'font-medium text-muted-foreground hover:bg-secondary hover:text-foreground'
                   )}
                 >
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  <Icon className={cn('h-4 w-4', active ? 'text-primary-foreground' : 'text-muted-foreground')} />
                   <span>{item.label}</span>
-                </a>
+                </Link>
               );
-            }
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition',
-                  active
-                    ? 'border-primary/35 bg-primary/12 text-foreground shadow-lg shadow-blue-500/10'
-                    : 'border-transparent text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground'
-                )}
-              >
-                <Icon className={cn('h-4 w-4', active ? 'text-primary' : 'text-muted-foreground')} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+            })}
         </nav>
 
-        <div className="mt-auto space-y-4 rounded-3xl border border-border bg-secondary p-4">
-          <div className="grid gap-2">
+        <div className="mt-auto space-y-2 pt-5">
+          <div className="space-y-1.5 border-t border-border pt-4">
+            <Link
+              href="/developer"
+              aria-current={activePath === '/developer' ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition',
+                activePath === '/developer'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
+              )}
+            >
+              <Code2 className="h-4 w-4" />
+              <span>API Portal / Developer</span>
+            </Link>
+            <Link
+              href="/docs"
+              aria-current={activePath === '/docs' ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition',
+                activePath === '/docs'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/10'
+              )}
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Documentation</span>
+            </Link>
+          </div>
+
+          <div className="space-y-1 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
+              <Moon className="block h-4 w-4 text-primary dark:hidden" />
+              <span className="dark:hidden">Dark Mode</span>
+              <span className="hidden dark:inline">Light Mode</span>
+            </button>
+            <Link
+              href="/support"
+              aria-current={activePath === '/support' ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition',
+                activePath === '/support'
+                  ? 'bg-secondary text-foreground font-semibold'
+                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+              )}
+            >
+              <Headphones className="h-4 w-4" />
+              <span>Help &amp; Support</span>
+            </Link>
             {profile?.role === 'admin' && (
-              <Button variant="secondary" className="w-full bg-primary/10 text-primary hover:bg-primary/20 border-primary/20" onClick={() => router.push('/admin')}>
-                <Settings2 className="mr-2 h-4 w-4" />
-                Admin Dashboard
-              </Button>
+              <Link
+                href="/admin"
+                className="flex items-center gap-3 rounded-xl bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary transition hover:bg-primary/15"
+              >
+                <Settings2 className="h-4 w-4" />
+                <span>Admin Dashboard</span>
+              </Link>
             )}
-            <Button
-              variant="destructive"
-              className="w-full"
+            <button
+              type="button"
               onClick={handleSignOut}
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
             >
               <LogOut className="h-4 w-4" />
-              Sign out
-            </Button>
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </aside>
@@ -382,8 +450,60 @@ export function AppShell({ children }) {
             </Button>
           </div>
         </header>
-        <div className="px-4 py-5 md:px-6 lg:px-8 xl:px-10">{children}</div>
+        <div className="px-4 py-5 pb-24 md:px-6 lg:px-8 lg:pb-8 xl:px-10">{children}</div>
       </main>
+
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 py-1.5 backdrop-blur-md lg:hidden pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
+          {[
+            { label: 'Home', href: '/dashboard', icon: Gauge },
+            { label: 'Data', href: '/buy-data', icon: Wifi },
+            { label: 'Wallet', href: '/wallet', icon: Wallet, primary: true },
+            { label: 'History', href: '/history', icon: Clock3 },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
+            if (item.primary) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-primary px-2 py-1.5 text-[11px] font-semibold text-primary-foreground shadow-sm shadow-primary/25 transition hover:opacity-95"
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition',
+                  active ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium text-muted-foreground transition hover:text-foreground"
+          >
+            <Menu className="h-4 w-4" />
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
 
       <AnimatePresence>
         {mobileMenuOpen ? (

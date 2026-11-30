@@ -3,7 +3,33 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, CircleDollarSign, Copy, Gift, Landmark, Package2, RefreshCw, Sparkles, Smartphone, Zap, Tv2, GraduationCap, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Clock3,
+  Code2,
+  Copy,
+  Eye,
+  EyeOff,
+  Gift,
+  GraduationCap,
+  Landmark,
+  LayoutGrid,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+  Tv2,
+  Users,
+  Wifi,
+  XCircle,
+  Zap,
+} from 'lucide-react';
 import { apiFetch, getProfile } from '@/lib/api';
 import { formatDateTime, formatMoney, formatBankDisplayName, getBankAppSearchHint, formatAccountNumber, sortFundingAccounts, getBankStyle } from '@/lib/format';
 import { quickActions } from '@/lib/nav';
@@ -78,6 +104,7 @@ export default function DashboardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [copiedAccountId, setCopiedAccountId] = useState(null);
   const [showKycModal, setShowKycModal] = useState(false);
+  const [hideBalance, setHideBalance] = useState(false);
 
   const load = useCallback(async (quiet = false) => {
     if (!quiet) {
@@ -162,56 +189,164 @@ export default function DashboardPage() {
     }
   }, []);
 
+  const firstName = String(profile?.full_name || profile?.email || 'User').split(' ')[0];
+  const recentTxs = txs.slice(0, 8);
+
   return (
-    <div className="space-y-6 pb-8">
-      <PageHeader
-        eyebrow="Dashboard"
-        title={`Good to see you, ${String(profile?.full_name || profile?.email || 'User').split(' ')[0]}`}
-        description="A calm command center for your operations, balances, and referral activity."
-        actions={(
-          <>
-            <Button variant="secondary" onClick={() => load(true)} className="border-border bg-card text-muted-foreground hover:bg-secondary">
-              <RefreshCw className={refreshing ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-              Refresh
-            </Button>
-            <Button onClick={() => router.push('/buy-data')}>
-              <Package2 className="h-4 w-4" />
-              Buy Data
-            </Button>
-          </>
-        )}
-      />
+    <div className="mx-auto max-w-5xl space-y-6 pb-8">
+      {/* 1. Hero Balance Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-xl shadow-primary/20 sm:p-7">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/10" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
-        {quickStats.map((item) => (
-          <MetricCard key={item.label} {...item} />
-        ))}
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between px-2">
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[17px] font-bold tracking-tight text-foreground">Instant Top-up Accounts</h2>
-            <p className="text-xs text-muted-foreground">Transfer to any of these dedicated bank accounts from your banking app or POS — your balance updates automatically within seconds.</p>
+            <h1 className="text-lg font-bold tracking-tight sm:text-xl">Hi, {firstName}</h1>
+            <p className="text-xs text-primary-foreground/80">Welcome back</p>
           </div>
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          <button
+            type="button"
+            onClick={() => load(true)}
+            aria-label="Refresh balance and activity"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-primary-foreground transition hover:bg-white/25"
+          >
+            <RefreshCw className={refreshing ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+          </button>
+        </div>
+
+        <div className="relative z-10 mt-5 text-center sm:mt-4">
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-foreground/80">
+            Main Balance
+          </div>
+          <div className="mt-1.5 flex items-center justify-center gap-3">
+            <span className="text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+              {hideBalance
+                ? '••••••••'
+                : wallet.balance !== undefined
+                  ? `₦${formatMoney(wallet.balance || 0)}`
+                  : '₦...'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setHideBalance((prev) => !prev)}
+              aria-label={hideBalance ? 'Show balance' : 'Hide balance'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-primary-foreground transition hover:bg-white/25"
+            >
+              {hideBalance ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </button>
+          </div>
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-primary-foreground">
+            <Gift className="h-3.5 w-3.5" />
+            <span>
+              REWARDS:{' '}
+              {hideBalance
+                ? '••••'
+                : loading && !referrals
+                  ? '₦...'
+                  : `₦${formatMoney(referrals?.total_earned ?? 0)}`}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Primary Action Pills */}
+      <section className="grid grid-cols-2 gap-3 sm:gap-4">
+        <Link
+          href="/wallet"
+          className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md shadow-primary/20 transition hover:opacity-95 sm:h-13 sm:text-sm"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+            <Plus className="h-3.5 w-3.5" />
+          </span>
+          <span>Add Money</span>
+        </Link>
+        <Link
+          href="/history"
+          className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-4 text-xs font-bold uppercase tracking-wider text-primary transition hover:bg-primary/15 sm:h-13 sm:text-sm"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15">
+            <Clock3 className="h-3.5 w-3.5" />
+          </span>
+          <span>History</span>
+        </Link>
+      </section>
+
+      {/* 3. Services Grid */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Services
+          </h2>
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-0.5 text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+          >
+            <span>All</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-4 gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm sm:gap-5 sm:p-6">
+          {[
+            { label: 'Data', href: '/buy-data', icon: Wifi, badge: 'bg-violet-500 text-white shadow-violet-500/25' },
+            { label: 'Airtime', href: '/airtime', icon: Smartphone, badge: 'bg-blue-500 text-white shadow-blue-500/25' },
+            { label: 'Electricity', href: '/electricity', icon: Zap, badge: 'bg-amber-500 text-white shadow-amber-500/25' },
+            { label: 'Cable TV', href: '/cable-tv', icon: Tv2, badge: 'bg-emerald-500 text-white shadow-emerald-500/25' },
+            { label: 'Exam PINs', href: '/exam-pins', icon: GraduationCap, badge: 'bg-orange-500 text-white shadow-orange-500/25' },
+            { label: 'Referrals', href: '/referrals', icon: Users, badge: 'bg-rose-500 text-white shadow-rose-500/25' },
+            { label: 'API Portal', href: '/developer', icon: Code2, badge: 'bg-cyan-500 text-white shadow-cyan-500/25' },
+            { label: 'More', href: '/services', icon: LayoutGrid, badge: 'bg-slate-600 text-white shadow-slate-600/25 dark:bg-slate-700' },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex flex-col items-center gap-2 rounded-2xl p-1.5 text-center transition hover:bg-secondary/70 sm:p-2.5"
+              >
+                <div
+                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 ${item.badge}`}
+                >
+                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <span className="text-[11px] font-bold uppercase tracking-wide text-foreground/90 sm:text-xs">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. Instant Top-up Accounts */}
+      <section className="space-y-3">
+        <div className="flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Instant Top-up Accounts
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Transfer to any dedicated bank account below — your wallet credits automatically in seconds.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowKycModal(true)}
-              className="h-8 gap-1.5 rounded-lg border-primary/30 bg-primary/5 text-xs font-semibold text-primary hover:bg-primary/10 shadow-none"
+              className="h-8 gap-1.5 rounded-xl border-primary/30 bg-primary/5 text-xs font-semibold text-primary shadow-none hover:bg-primary/10"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               Link NIN / BVN
             </Button>
-            <Link href="/wallet" className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+            <Link href="/wallet" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
               Wallet &amp; Ledger <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </div>
 
         {sortedFundingAccounts.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {sortedFundingAccounts.map((acc, i) => {
               const bankName = formatBankDisplayName(acc.bank_name);
               const searchHint = getBankAppSearchHint(acc.bank_name);
@@ -222,248 +357,188 @@ export default function DashboardPage() {
               return (
                 <div
                   key={acc.account_number}
-                  className="group relative flex flex-col justify-between rounded-[1.25rem] border border-border/50 bg-gradient-to-br from-card/85 via-card/50 to-card/30 backdrop-blur-xl p-5 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+                  className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-primary/40"
                 >
-                  {/* Bank Header */}
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold shadow-inner ${style.iconBg}`}>
-                          <Landmark className="h-5 w-5" />
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-bold ${style.iconBg}`}>
+                          <Landmark className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Bank Name</div>
-                          <div className="text-[15px] font-extrabold text-foreground tracking-tight leading-tight">
-                            {bankName}
-                          </div>
+                          <div className="truncate text-sm font-bold text-foreground">{bankName}</div>
+                          <div className="truncate text-[11px] text-muted-foreground">{searchHint}</div>
                         </div>
                       </div>
                       {i === 0 ? (
-                        <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-black tracking-wider px-2 py-0.5 shadow-none">
-                          RECOMMENDED
+                        <Badge className="shrink-0 border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 shadow-none dark:text-emerald-400">
+                          FASTEST
                         </Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-[10px] font-bold text-muted-foreground border-border/60">
-                          AUTOMATED
-                        </Badge>
-                      )}
+                      ) : null}
                     </div>
 
-                    {/* Local Bank App Search Hint */}
-                    <div className="mt-3 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground flex items-center gap-1.5 border border-border/40">
-                      <span className="text-primary font-bold">ℹ️</span>
-                      <span className="truncate">{searchHint}</span>
-                    </div>
-
-                    {/* Account Number */}
-                    <div className="mt-4">
-                      <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Account Number</div>
-                      <div className="mt-1 font-mono text-2xl font-black tracking-[0.14em] text-foreground select-all">
-                        {formattedAccNum}
+                    <div className="mt-3.5 flex items-center justify-between gap-2 rounded-xl bg-secondary/70 px-3 py-2.5">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Account Number</div>
+                        <div className="font-mono text-lg font-extrabold tracking-wider text-foreground select-all">
+                          {formattedAccNum}
+                        </div>
                       </div>
+                      <Button
+                        variant={isCopied ? 'default' : 'secondary'}
+                        size="sm"
+                        className={`h-8 rounded-lg px-3 text-xs font-bold ${
+                          isCopied ? 'bg-emerald-600 text-white hover:bg-emerald-600' : ''
+                        }`}
+                        onClick={() => copyFundingAccount(acc.account_number)}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="mr-1 h-3.5 w-3.5" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="mr-1 h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </Button>
                     </div>
-
-                    {/* Account Name */}
-                    {acc.account_name && (
-                      <div className="mt-2 text-[11px] text-muted-foreground">
-                        Account Name: <span className="font-bold text-foreground/90">{acc.account_name}</span>
-                      </div>
-                    )}
                   </div>
 
-                  {/* Actions & Instant Badge */}
-                  <div className="mt-5 pt-3 border-t border-border/40 flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Instant Auto-Credit
-                    </span>
-                    <Button
-                      variant={isCopied ? "default" : "secondary"}
-                      size="sm"
-                      className={`rounded-xl px-4 h-9 font-bold text-xs transition-all ${
-                        isCopied ? 'bg-emerald-600 hover:bg-emerald-600 text-white' : 'hover:bg-primary hover:text-primary-foreground'
-                      }`}
-                      onClick={() => copyFundingAccount(acc.account_number)}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="mr-1.5 h-3.5 w-3.5" />
-                          Copied!
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="mr-1.5 h-3.5 w-3.5" />
-                          Copy Number
-                        </>
-                      )}
-                    </Button>
-                  </div>
+                  {acc.account_name ? (
+                    <div className="mt-2.5 truncate text-[11px] text-muted-foreground">
+                      Name: <span className="font-semibold text-foreground/90">{acc.account_name}</span>
+                    </div>
+                  ) : null}
                 </div>
               );
             })}
           </div>
         ) : (
-          <div className="rounded-[1.25rem] border border-dashed border-primary/30 bg-primary/5 p-8 text-center text-sm">
+          <div className="rounded-2xl border border-dashed border-primary/30 bg-primary/5 p-6 text-center text-sm">
             <p className="font-semibold text-foreground">Dedicated Virtual Accounts Not Generated</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {bankTransfer?.message || 'Link your NIN or BVN once to instantly get your dedicated PalmPay, Moniepoint, and Paystack Titan bank accounts.'}
+              {bankTransfer?.message || 'Link your NIN or BVN once to instantly get your dedicated bank accounts.'}
             </p>
             <Button
               size="sm"
               onClick={() => setShowKycModal(true)}
-              className="mt-4 gap-1.5 rounded-xl font-bold shadow-sm"
+              className="mt-3 gap-1.5 rounded-xl font-bold shadow-sm"
             >
               <ShieldCheck className="h-4 w-4" />
               Link NIN / BVN &amp; Activate Accounts
             </Button>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="space-y-6">
-        <Card className="relative overflow-hidden border border-border/40 bg-card/40 backdrop-blur-2xl shadow-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[4rem] -z-10" />
-          <CardHeader className="relative z-10 border-b border-white/5 bg-gradient-to-r from-secondary/30 to-transparent py-4 px-5">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <CardTitle className="text-xl font-bold tracking-tight">Quick Services</CardTitle>
+      {/* 5. Recent Activity Ledger */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Recent Activity
+          </h2>
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-0.5 text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+          >
+            <span>History</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+          {loading ? (
+            <div className="p-6 text-center text-sm text-muted-foreground">Loading transactions...</div>
+          ) : recentTxs.length === 0 ? (
+            <div className="p-8 text-center text-sm text-muted-foreground">
+              No recent activity yet. Fund your wallet or buy data to see transactions here.
             </div>
-          </CardHeader>
-          <CardContent className="relative z-10 p-5">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {[
-                { label: 'Data', href: '/buy-data', icon: Package2, color: 'text-blue-500 bg-blue-500/10 dark:bg-blue-500/20' },
-                { label: 'Airtime', href: '/airtime', icon: Smartphone, color: 'text-sky-500 bg-sky-500/10 dark:bg-sky-500/20' },
-                { label: 'Cable TV', href: '/cable-tv', icon: Tv2, color: 'text-indigo-500 bg-indigo-500/10 dark:bg-indigo-500/20' },
-                { label: 'Electricity', href: '/electricity', icon: Zap, color: 'text-amber-500 bg-amber-500/10 dark:bg-amber-500/20' },
-                { label: 'Exam PINs', href: '/exam-pins', icon: GraduationCap, color: 'text-violet-500 bg-violet-500/10 dark:bg-violet-500/20' },
-                { label: 'Wallet', href: '/wallet', icon: CircleDollarSign, color: 'text-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/20' },
-              ].map((item) => {
-                const Icon = item.icon;
+          ) : (
+            <div className="divide-y divide-border">
+              {recentTxs.map((tx) => {
+                const statusLower = String(tx.status || 'pending').toLowerCase();
+                const isSuccess = statusLower === 'success' || statusLower === 'delivered' || statusLower === 'completed';
+                const isPending = statusLower === 'pending' || statusLower === 'processing';
+
+                const tType = String(tx.tx_type || '').toLowerCase();
+                const meta = tx.meta || {};
+                const isCredit = tType === 'wallet_fund' || tType === 'fund' || tType === 'referral_bonus' || tType === 'referral' || tType === 'cashback' || tType === 'refund';
+
+                let title = 'Transaction';
+                if (tType === 'wallet_fund' || tType === 'fund') title = 'Wallet Funding';
+                else if (tType === 'referral_bonus' || tType === 'referral') title = 'Referral Bonus';
+                else if (tType === 'data') title = `${(tx.network || meta.network || '').toString().toUpperCase()} Data`.trim();
+                else if (tType === 'airtime') title = `${(tx.network || meta.network || '').toString().toUpperCase()} Airtime`.trim();
+                else if (tType === 'electricity') title = 'Electricity';
+                else if (tType === 'cable') title = 'Cable TV';
+                else if (tType === 'exam' || tType === 'exam_pin') title = 'Exam PIN';
+                else if (tType) title = tType.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+                const recipient = tx.customer || tx.recipient_phone || meta.recipient_phone || meta.phone_number || meta.phone || meta.smartcard_number || meta.meter_number || '';
+                const planLabel = meta.plan_name || meta.package_name || tx.data_plan_code || '';
+                const subtitleParts = [planLabel, recipient].filter(Boolean);
+                const subtitle = subtitleParts.join(' • ') || meta.description || 'Wallet movement';
+
+                const d = new Date(tx.created_at || tx.timestamp);
+                const dateStr = !isNaN(d.getTime())
+                  ? `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+                  : '—';
+
+                const StatusIcon = isSuccess ? CheckCircle2 : isPending ? Clock : XCircle;
+                const statusBadgeClass = isSuccess
+                  ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                  : isPending
+                    ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                    : 'bg-destructive/12 text-destructive';
+
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group relative overflow-hidden flex flex-col items-center justify-center rounded-[1.5rem] border border-white/10 bg-background/40 p-5 text-center transition-all duration-400 hover:-translate-y-1 hover:shadow-2xl"
+                  <div
+                    key={tx.reference || tx.id}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-secondary/40 sm:px-5"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300 group-hover:opacity-100 from-white/5 to-transparent" />
-                    <div className={`mb-3 flex h-14 w-14 items-center justify-center rounded-[1.2rem] shadow-inner transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 ${item.color}`}>
-                      <Icon className="h-7 w-7 drop-shadow-sm" />
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                          isCredit
+                            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-primary/10 text-primary'
+                        }`}
+                      >
+                        {isCredit ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-foreground">{title}</div>
+                        <div className="truncate text-xs text-muted-foreground">{subtitle}</div>
+                        <div className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
+                          REF: {String(tx.reference || '').slice(0, 18)}
+                        </div>
+                      </div>
                     </div>
-                    <span className="relative z-10 text-sm font-bold tracking-tight text-foreground/90 transition-colors duration-200 group-hover:text-primary">
-                      {item.label}
-                    </span>
-                  </Link>
+
+                    <div className="shrink-0 text-right">
+                      <div
+                        className={`text-sm font-extrabold tabular-nums ${
+                          isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
+                        }`}
+                      >
+                        {isCredit ? '+' : '-'}₦{formatMoney(tx.amount || 0)}
+                      </div>
+                      <div className={`mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold capitalize ${statusBadgeClass}`}>
+                        <StatusIcon className="h-3 w-3" />
+                        <span>{statusLower}</span>
+                      </div>
+                      <div className="mt-0.5 text-[10px] text-muted-foreground">{dateStr}</div>
+                    </div>
+                  </div>
                 );
               })}
             </div>
-          </CardContent>
-        </Card>
-
-              </div>
-
-      <div className="space-y-6">
-        <Card className="relative overflow-hidden border border-border/40 bg-card/40 backdrop-blur-2xl shadow-xl">
-          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-primary/5 rounded-full blur-[4rem] -z-10" />
-          <CardHeader className="relative z-10">
-            <CardTitle className="text-xl font-bold tracking-tight">Recent Activity</CardTitle>
-            <CardDescription>Latest wallet and service movements.</CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {loading ? <div className="text-sm text-muted-foreground p-4">Loading transactions...</div> : null}
-            {txs.length === 0 && !loading ? <div className="text-sm text-muted-foreground p-4">No recent activity yet.</div> : null}
-            
-            {txs.length > 0 && (
-              <div className="w-full overflow-x-auto pb-2">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-xs uppercase text-muted-foreground border-b border-border/50">
-                    <tr>
-                      <th className="px-4 py-3 font-semibold">#</th>
-                      <th className="px-4 py-3 font-semibold">Phone / Recipient</th>
-                      <th className="px-4 py-3 font-semibold">Capacity / Plan</th>
-                      <th className="px-4 py-3 font-semibold">Network</th>
-                      <th className="px-4 py-3 font-semibold">When</th>
-                      <th className="px-4 py-3 font-semibold">Status</th>
-                      <th className="px-4 py-3 font-semibold">Tx ID</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/30">
-                    {paginatedTransactions.map((tx, idx) => {
-                      const isSuccess = tx.status === 'success' || tx.status === 'delivered';
-                      const isPending = tx.status === 'pending' || tx.status === 'processing';
-                      const statusColor = isSuccess ? 'text-emerald-500' : isPending ? 'text-amber-500' : 'text-red-500';
-                      const statusBg = isSuccess ? 'bg-emerald-500/10' : isPending ? 'bg-amber-500/10' : 'bg-red-500/10';
-                      
-                      const tType = String(tx.tx_type || '').toLowerCase();
-                      const meta = tx.meta || {};
-                      
-                      let recipient = tx.customer || tx.recipient_phone || meta.recipient_phone || meta.phone_number || meta.phone || meta.smartcard_number || meta.meter_number || '—';
-                      if (tType === 'wallet_fund' || tType === 'fund') recipient = 'Wallet Funding';
-                      if (tType === 'referral_bonus' || tType === 'referral') recipient = 'Referral Bonus';
-                      
-                      let capacity = '—';
-                      if (tType === 'data') {
-                        const rawPlan = String(meta.plan_name || meta.package_name || meta.description || tx.data_plan_code || meta.package_code || '');
-                        const match = rawPlan.match(/(\d+(?:\.\d+)?\s*(?:GB|MB|TB))/i);
-                        capacity = match ? match[1].toUpperCase().replace(/\s/g, '') : (rawPlan || '—');
-                      } else if (tType === 'cable') {
-                        capacity = meta.plan_name || meta.package_name || tx.data_plan_code || meta.package_code || '—';
-                      } else {
-                        capacity = `₦${formatMoney(tx.amount || 0)}`;
-                      }
-
-                      let network = (tx.network || meta.network || meta.provider || meta.disco || meta.exam || '—').toString().toUpperCase();
-                      if (tType === 'wallet_fund' || tType === 'fund') network = 'DEPOSIT';
-                      if (tType === 'referral_bonus' || tType === 'referral') network = 'REWARD';
-                      let netColor = 'text-foreground';
-                      let netDot = 'bg-foreground';
-                      if (network === 'MTN') { netColor = 'text-yellow-500'; netDot = 'bg-yellow-500'; }
-                      else if (network === 'GLO') { netColor = 'text-green-500'; netDot = 'bg-green-500'; }
-                      else if (network === 'AIRTEL') { netColor = 'text-red-500'; netDot = 'bg-red-500'; }
-                      else if (network === '9MOBILE') { netColor = 'text-emerald-700'; netDot = 'bg-emerald-700'; }
-                      else if (network === 'DEPOSIT') { netColor = 'text-blue-500'; netDot = 'bg-blue-500'; }
-                      else if (network === 'REWARD') { netColor = 'text-violet-500'; netDot = 'bg-violet-500'; }
-
-                      const d = new Date(tx.created_at || tx.timestamp);
-                      const dateStr = !isNaN(d.getTime()) ? d.toLocaleDateString("en-GB").replace(/\//g, '-') : '—';
-                      const timeStr = !isNaN(d.getTime()) ? d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : '';
-
-                      return (
-                        <tr key={tx.reference || tx.id} className="hover:bg-muted/30 transition-colors">
-                          <td className="px-4 py-4 text-muted-foreground">{idx + 1}</td>
-                          <td className="px-4 py-4 font-bold text-foreground">{recipient}</td>
-                          <td className="px-4 py-4 font-bold text-foreground">{capacity}</td>
-                          <td className="px-4 py-4">
-                            {network !== '—' ? (
-                              <div className="inline-flex items-center gap-2 rounded-full border border-border/50 bg-background/50 px-2.5 py-0.5 text-xs font-semibold shadow-sm">
-                                <div className={`h-1.5 w-1.5 rounded-full ${netDot}`} />
-                                <span className={netColor}>{network}</span>
-                              </div>
-                            ) : '—'}
-                          </td>
-                          <td className="px-4 py-4">
-                            <div className="text-foreground">{dateStr}</div>
-                            <div className="text-xs text-muted-foreground">{timeStr}</div>
-                          </td>
-                          <td className="px-4 py-4">
-                            <div className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${statusColor} ${statusBg}`}>
-                              {String(tx.status || 'pending')}
-                            </div>
-                          </td>
-                          <td className="px-4 py-4 text-xs font-mono text-muted-foreground">
-                            #{String(tx.reference || '').substring(0, 8)}...
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-      </div>
+          )}
+        </div>
+      </section>
 
       <LinkBvnNinModal
         open={showKycModal}

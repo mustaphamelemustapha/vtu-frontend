@@ -27,6 +27,7 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
+  const brand = resolveServerBrand();
   const themeScript = `
     (() => {
       try {
@@ -40,17 +41,25 @@ export default function RootLayout({ children }) {
       }
       try {
         const h = (window.location && window.location.hostname || '').toLowerCase();
+        let brandKey = null;
         let name = null;
         let tagline = null;
         let icon = null;
         if (h.includes('kulloma')) {
+          brandKey = 'kullomadata';
           name = 'KULLOMA DATA';
           tagline = 'Fast, Reliable Airtime & Utility Top-Ups';
           icon = '/brand/kullomadata-icon.png';
         } else if (h.includes('mzdata')) {
+          brandKey = 'mzdata';
           name = 'MZ DATA';
           tagline = 'Next-Gen SME Telecom & Digital Bill Hub';
           icon = '/brand/mzdata-icon.png';
+        } else if (h.includes('mele')) {
+          brandKey = 'meledata';
+        }
+        if (brandKey) {
+          document.documentElement.dataset.brand = brandKey;
         }
         if (name && icon) {
           if (!document.title || document.title.includes('MELE DATA')) {
@@ -66,8 +75,9 @@ export default function RootLayout({ children }) {
   `;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-brand={brand.key} suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased">
