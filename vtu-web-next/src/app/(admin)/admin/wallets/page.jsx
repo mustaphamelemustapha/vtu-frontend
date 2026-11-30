@@ -165,13 +165,36 @@ export default function AdminWalletsPage() {
       label: 'Wallet Balance',
       sortable: false,
       render: (row) => (
-        <span className={`font-semibold ${row.isAdmin ? 'text-purple-600 dark:text-purple-400' : 'text-brand'}`}>
+        <span className={`font-semibold ${row.isAdmin ? 'text-purple-600 dark:text-purple-400' : 'text-primary'}`}>
           ₦{formatMoney(row.balance || 0)}
         </span>
       ),
     },
     { key: 'status', label: 'Status', sortable: false, render: (row) => <StatusBadge status={row.status} /> },
     { key: 'updated_at', label: 'Last Activity', sortable: false, render: (row) => <span className="text-xs text-muted-foreground">{formatDateTime(row.updated_at)}</span> },
+    {
+      key: 'actions',
+      label: 'Action',
+      sortable: false,
+      render: (row) => (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="h-8 rounded-lg px-2.5 text-xs font-semibold"
+          onClick={() => {
+            setAdjustForm((prev) => ({
+              ...prev,
+              userId: String(row.id),
+              error: '',
+              success: '',
+            }));
+            document.getElementById('wallet-adjust-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}
+        >
+          Credit / Debit
+        </Button>
+      ),
+    },
   ];
 
   return (
@@ -344,7 +367,7 @@ export default function AdminWalletsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
-          <Card className="h-full border-amber-300/80 bg-amber-500/5 dark:border-amber-400/30 dark:bg-amber-500/10 backdrop-blur-xl shadow-sm">
+          <Card id="wallet-adjust-form" className="h-full border-amber-300/80 bg-amber-500/5 dark:border-amber-400/30 dark:bg-amber-500/10 backdrop-blur-xl shadow-sm">
             <CardContent className="p-6">
               <div className="flex flex-col gap-5">
                 <div className="flex items-start gap-4">

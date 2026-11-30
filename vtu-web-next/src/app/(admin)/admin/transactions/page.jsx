@@ -156,7 +156,7 @@ export default function AdminTransactionsPage() {
       <select 
         value={status} 
         onChange={(e) => { setStatus(e.target.value); setPage(1); }} 
-        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
       >
         {STATUS_FILTERS.map((value) => (
           <option key={value || 'all'} value={value}>{value ? startCase(value) : 'All status'}</option>
@@ -165,7 +165,7 @@ export default function AdminTransactionsPage() {
       <select 
         value={type} 
         onChange={(e) => { setType(e.target.value); setPage(1); }} 
-        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
       >
         {TYPE_FILTERS.map((value) => (
           <option key={value || 'all'} value={value}>{value ? startCase(value) : 'All services'}</option>
@@ -178,7 +178,7 @@ export default function AdminTransactionsPage() {
             type="date" 
             value={fromDate} 
             onChange={(e) => { setFromDate(e.target.value); setPage(1); }} 
-            className="h-10 rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50" 
+            className="h-10 rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40" 
           />
         </div>
         <span className="text-muted-foreground text-sm">to</span>
@@ -188,7 +188,7 @@ export default function AdminTransactionsPage() {
             type="date" 
             value={toDate} 
             onChange={(e) => { setToDate(e.target.value); setPage(1); }} 
-            className="h-10 rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50" 
+            className="h-10 rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40" 
           />
         </div>
       </div>

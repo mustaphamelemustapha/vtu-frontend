@@ -262,7 +262,7 @@ function AdminDevelopersPageContent() {
       setWebhookMsg('Webhook URL saved successfully!');
       setTimeout(() => setWebhookMsg(''), 3000);
     } catch (err) {
-      alert(err?.message || 'Failed to update webhook URL');
+      setWebhookMsg(err?.message || 'Failed to update webhook URL');
     } finally {
       setSavingWebhook(false);
     }
@@ -362,7 +362,7 @@ function AdminDevelopersPageContent() {
       }
       await loadDevelopers();
     } catch (err) {
-      alert(err?.message || 'Failed to activate developer API');
+      setRegisterMsg(err?.message || 'Failed to activate developer API');
     } finally {
       setRegisteringUser(false);
     }

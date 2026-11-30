@@ -460,7 +460,7 @@ export default function AdminDataPlansPage() {
     }},
     { key: 'provider', label: 'API Provider', sortable: true, render: (row) => (
       <div className="flex flex-col">
-        <span className="text-xs font-semibold uppercase text-brand">{row.provider || 'unknown'}</span>
+        <span className="text-xs font-semibold uppercase text-primary">{row.provider || 'unknown'}</span>
         <span className="font-mono text-[10px] text-muted-foreground mt-0.5 tracking-tight">ID: {row.provider_plan_id || row.plan_code || '—'}</span>
         {row.dispatch_count && row.dispatch_count > 1 && (
           <div className="mt-1.5 pt-1.5 border-t border-border/40">
@@ -541,7 +541,7 @@ export default function AdminDataPlansPage() {
       <select
         value={activeNetwork}
         onChange={(event) => setActiveNetwork(event.target.value)}
-        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50"
+        className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
       >
         {NETWORKS.map((network) => (
           <option key={network || 'all'} value={network}>{network ? network.toUpperCase() : 'All networks'}</option>
@@ -859,14 +859,14 @@ export default function AdminDataPlansPage() {
                 </div>
 
                 <div className="border-t border-border/50 pt-5 space-y-4">
-                  <div className="flex items-center justify-between rounded-xl bg-brand/5 p-4 border border-brand/10">
+                  <div className="flex items-center justify-between rounded-xl bg-primary/5 p-4 border border-primary/15">
                     <div>
-                      <div className="text-sm font-semibold text-brand">Enable Promotional Pricing</div>
+                      <div className="text-sm font-semibold text-primary">Enable Promotional Pricing</div>
                       <div className="text-xs text-muted-foreground mt-0.5">Shows a strike-through original price and badge</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input type="checkbox" className="sr-only peer" checked={promoActiveInput} onChange={(e) => setPromoActiveInput(e.target.checked)} disabled={isSavingPlan} />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
+                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                     </label>
                   </div>
 
@@ -976,7 +976,7 @@ export default function AdminDataPlansPage() {
                         size="sm" 
                         onClick={handlePullProviderPlans} 
                         disabled={fetchingProviderPlans}
-                        className="h-8 gap-1.5 text-xs border-brand/40 text-brand hover:bg-brand/10 shrink-0"
+                        className="h-8 gap-1.5 text-xs border-primary/40 text-primary hover:bg-primary/10 shrink-0"
                       >
                         <RefreshCw className={fetchingProviderPlans ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
                         {fetchingProviderPlans ? "Fetching..." : `Pull ${newPlan.network.toUpperCase()} Plans`}
@@ -985,7 +985,7 @@ export default function AdminDataPlansPage() {
 
                     {availableProviderPlans.length > 0 && (
                       <div className="pt-2 space-y-1.5 border-t border-border/40">
-                        <label className="text-xs font-semibold text-brand block">Select a Live Plan to Autofill:</label>
+                        <label className="text-xs font-semibold text-primary block">Select a Live Plan to Autofill:</label>
                         <select 
                           className="w-full h-10 px-3 rounded-xl border border-brand/30 bg-background text-xs outline-none focus:ring-1 focus:ring-brand"
                           onChange={(e) => {
