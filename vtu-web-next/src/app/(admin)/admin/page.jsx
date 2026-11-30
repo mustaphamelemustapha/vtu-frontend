@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CircleDollarSign, CreditCard, Gift, ReceiptText, RefreshCw, ShieldAlert, TrendingUp, UserCheck, Users, Search, Filter, Calendar as CalendarIcon } from 'lucide-react';
+import { CircleDollarSign, CreditCard, Gift, Headphones, Layers3, ReceiptText, RefreshCw, ShieldAlert, SlidersHorizontal, TrendingUp, Users, Wallet, Calendar as CalendarIcon } from 'lucide-react';
 import { adminGetAnalytics, adminGetTransactions, adminGetReports } from '@/lib/api';
 import { formatMoney, formatDateTime } from '@/lib/format';
 import { asMoney, percent, safeList, startCase } from '@/lib/admin-utils';
@@ -152,6 +152,63 @@ export default function AdminOverviewPage() {
             <AdminMetricCard {...item} />
           </motion.div>
         ))}
+      </div>
+
+      {/* Quick Operations & Attention Queue */}
+      <div className="space-y-3">
+        {((analytics?.reports_open ?? reports.length) > 0 || (analytics?.today_failed_tx || 0) > 0 || statusCounts.pending > 0) && (
+          <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            <span className="mr-1">Needs attention:</span>
+            {(analytics?.reports_open ?? reports.length) > 0 && (
+              <Link
+                href="/admin/support"
+                className="rounded-lg bg-amber-500/20 px-2.5 py-1 hover:bg-amber-500/30 transition"
+              >
+                {analytics?.reports_open ?? reports.length} Open Support Tickets →
+              </Link>
+            )}
+            {statusCounts.pending > 0 && (
+              <Link
+                href="/admin/transactions?status=pending"
+                className="rounded-lg bg-amber-500/20 px-2.5 py-1 hover:bg-amber-500/30 transition"
+              >
+                {statusCounts.pending} Pending Transactions →
+              </Link>
+            )}
+            {(analytics?.today_failed_tx || 0) > 0 && (
+              <Link
+                href="/admin/transactions?status=failed"
+                className="rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 px-2.5 py-1 hover:bg-rose-500/25 transition"
+              >
+                {analytics?.today_failed_tx} Failed Today →
+              </Link>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: 'Wallets', href: '/admin/wallets', icon: Wallet },
+            { label: 'Users & KYC', href: '/admin/users', icon: Users },
+            { label: 'Transactions', href: '/admin/transactions', icon: ReceiptText },
+            { label: 'Data Plans', href: '/admin/data-plans', icon: Layers3 },
+            { label: 'Integrations', href: '/admin/integrations', icon: SlidersHorizontal },
+            { label: 'Support Inbox', href: '/admin/support', icon: Headphones },
+          ].map((action) => {
+            const Icon = action.icon;
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-secondary/60"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-primary" />
+                <span className="truncate">{action.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
