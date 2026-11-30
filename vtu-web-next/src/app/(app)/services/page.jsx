@@ -164,19 +164,19 @@ export default function ServicesPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6, duration: 0.5 }}
       >
-        <div className="relative mt-12 overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand via-brand to-orange-600 p-8 text-white sm:p-10">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-[3rem]" />
-          <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-black/10 blur-[3rem]" />
+        <div className="relative mt-10 overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-8 text-primary-foreground shadow-lg shadow-primary/20 sm:p-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-black/10" />
           <div className="relative z-10 flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
             <div className="max-w-xl">
               <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">Need help with a transaction?</h3>
-              <p className="mt-3 text-brand-foreground/90">
+              <p className="mt-2.5 text-primary-foreground/90">
                 Our support team is always available to help you resolve any issues or answer your questions.
               </p>
             </div>
             <Link 
               href="/support" 
-              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-brand transition-all hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand shadow-xl"
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-primary shadow-xl transition-all hover:bg-white/95"
             >
               Contact Support
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Clock, RefreshCw, Search, XCircle } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -13,15 +13,49 @@ export default function HistoryPage() {
   const [transactions, setTransactions] = useState([]);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('search') || '';
+      if (q) setSearchQuery(q);
+    } catch {}
+  }, []);
+
+  const filteredTransactions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return transactions;
+    return transactions.filter((tx) => {
+      const meta = tx.meta || {};
+      const haystack = [
+        tx.reference,
+        tx.tx_type,
+        tx.network,
+        tx.customer,
+        tx.recipient_phone,
+        tx.status,
+        meta.recipient_phone,
+        meta.phone_number,
+        meta.phone,
+        meta.plan_name,
+        meta.package_name,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [transactions, searchQuery]);
+
   const paginatedTransactions = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
-    return transactions.slice(start, start + itemsPerPage);
-  }, [transactions, currentPage]);
+    return filteredTransactions.slice(start, start + itemsPerPage);
+  }, [filteredTransactions, currentPage]);
 
-  const totalPages = Math.ceil(transactions.length / itemsPerPage);
+  const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
 
 
   const load = useCallback(async (silent = false) => {
@@ -90,15 +124,34 @@ export default function HistoryPage() {
       </div>
 
       <Card className="overflow-hidden border border-border bg-card shadow-sm">
-        <CardHeader className="border-b border-border/70">
-          <CardTitle className="text-lg font-bold tracking-tight">Transactions</CardTitle>
-          <CardDescription>Latest movements from your wallet and service ledger.</CardDescription>
+        <CardHeader className="flex flex-col gap-3 border-b border-border/70 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="text-lg font-bold tracking-tight">Transactions</CardTitle>
+            <CardDescription>Latest movements from your wallet and service ledger.</CardDescription>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search phone, plan, or ref..."
+              className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? <div className="p-6 text-center text-sm text-muted-foreground">Loading history...</div> : null}
-          {transactions.length === 0 && !loading ? <div className="p-8 text-center text-sm text-muted-foreground">No transactions yet.</div> : null}
+          {filteredTransactions.length === 0 && !loading ? (
+            <div className="p-8 text-center text-sm text-muted-foreground">
+              {searchQuery ? 'No matching transactions found.' : 'No transactions yet.'}
+            </div>
+          ) : null}
           
-          {transactions.length > 0 && (
+          {filteredTransactions.length > 0 && (
             <div className="divide-y divide-border">
               {paginatedTransactions.map((tx) => {
                 const statusLower = String(tx.status || 'pending').toLowerCase();

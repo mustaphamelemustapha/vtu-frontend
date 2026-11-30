@@ -390,14 +390,40 @@ export function AppShell({ children }) {
                 {brand.name}
               </div>
             </div>
-            <div className="hidden h-11 flex-1 items-center gap-3 rounded-2xl border border-border bg-card px-4 md:flex">
-              <Search className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Search transactions, wallets, or beneficiaries</span>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const inputEl = e.currentTarget.elements.namedItem('quicknav');
+                const q = String(inputEl?.value || '').trim().toLowerCase();
+                if (!q) return;
+                if (q.includes('data') || q.includes('mtn') || q.includes('glo') || q.includes('airtel')) router.push('/buy-data');
+                else if (q.includes('airtime') || q.includes('recharge')) router.push('/airtime');
+                else if (q.includes('elec') || q.includes('power') || q.includes('meter') || q.includes('nepa')) router.push('/electricity');
+                else if (q.includes('cable') || q.includes('dstv') || q.includes('gotv') || q.includes('tv')) router.push('/cable-tv');
+                else if (q.includes('exam') || q.includes('waec') || q.includes('neco') || q.includes('pin')) router.push('/exam-pins');
+                else if (q.includes('fund') || q.includes('wallet') || q.includes('bank') || q.includes('deposit')) router.push('/wallet');
+                else if (q.includes('ref')) router.push('/referrals');
+                else if (q.includes('api') || q.includes('dev') || q.includes('key')) router.push('/developer');
+                else if (q.includes('doc')) router.push('/developer/docs');
+                else if (q.includes('help') || q.includes('support')) router.push('/support');
+                else if (q.includes('prof') || q.includes('pass')) router.push('/profile');
+                else router.push(`/history?search=${encodeURIComponent(q)}`);
+                if (inputEl) inputEl.value = '';
+              }}
+              className="hidden h-10 flex-1 items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 md:flex focus-within:border-primary"
+            >
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <input
+                name="quicknav"
+                type="text"
+                placeholder="Jump to Data, Airtime, Wallet, or search phone/ref..."
+                className="h-full w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              />
+            </form>
             <Button
               variant="secondary"
               size="icon"
-              className="hidden md:inline-flex"
+              className="h-9 w-9 rounded-xl border-border bg-card text-foreground hover:bg-secondary"
               onClick={() => router.push('/notifications')}
               aria-label="Open notifications"
               title="Notifications"
@@ -407,7 +433,7 @@ export function AppShell({ children }) {
             <Button
               variant="secondary"
               size="icon"
-              className="hidden md:inline-flex"
+              className="hidden h-9 w-9 rounded-xl border-border bg-card text-foreground hover:bg-secondary md:inline-flex"
               onClick={() => router.push('/profile')}
               aria-label="Open profile"
               title="Profile"
@@ -417,36 +443,13 @@ export function AppShell({ children }) {
             <Button
               variant="secondary"
               size="icon"
-              className={cn(
-                'h-9 w-9 shrink-0 rounded-xl md:hidden',
-                'border-border bg-card text-foreground hover:bg-secondary'
-              )}
-              onClick={() => router.push('/notifications')}
-              aria-label="Notifications"
-              title="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon"
-              className={cn(
-                'h-9 w-9 shrink-0 rounded-xl md:hidden',
-                'border-amber-200/80 bg-gradient-to-br from-amber-50 via-blue-50 to-card text-primary shadow-[0_8px_24px_rgba(234,115,69,0.14)] hover:border-primary/40 hover:bg-primary/10 dark:border-blue-400/20 dark:from-blue-500/15 dark:via-amber-500/10 dark:to-card'
-              )}
+              className="h-9 w-9 shrink-0 rounded-xl border-border bg-card text-foreground hover:bg-secondary"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              title="Theme"
+              title="Toggle light/dark mode"
             >
-              <Sparkles className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="destructive"
-              className="hidden md:inline-flex"
-              onClick={handleSignOut}
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
+              <Sun className="hidden h-4 w-4 text-amber-500 dark:block" />
+              <Moon className="block h-4 w-4 text-primary dark:hidden" />
             </Button>
           </div>
         </header>
