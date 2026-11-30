@@ -122,7 +122,7 @@ export default function AdminOverviewPage() {
         type="date" 
         value={txDate} 
         onChange={(e) => setTxDate(e.target.value)} 
-        className="h-10 rounded-xl border border-border bg-background pl-10 pr-3 text-sm text-foreground outline-none focus:border-brand focus:ring-1 focus:ring-brand/50" 
+        className="h-10 rounded-xl border border-border bg-card pl-10 pr-3 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40" 
       />
     </div>
   );
@@ -134,76 +134,58 @@ export default function AdminOverviewPage() {
         title="Command Center"
         description="Real-time operations, transaction monitoring, and platform analytics."
         actions={(
-          <Button variant="outline" className="rounded-xl border-border/50 bg-card/50 backdrop-blur-sm hover:bg-secondary" onClick={load} disabled={loading}>
+          <Button variant="outline" className="rounded-xl border-border bg-card hover:bg-secondary" onClick={load} disabled={loading}>
             <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
             Refresh Data
           </Button>
         )}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {mainMetrics.map((item, idx) => (
           <motion.div
             key={item.label}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: idx * 0.05 }}
+            transition={{ duration: 0.25, delay: idx * 0.04 }}
           >
             <AdminMetricCard {...item} />
           </motion.div>
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4 px-1">
-        {secondaryMetrics.map((item, idx) => (
-          <motion.div
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {secondaryMetrics.map((item) => (
+          <div
             key={item.label}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.2 + (idx * 0.05) }}
-            className="flex items-center justify-between p-3 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-sm"
+            className="flex flex-col justify-between gap-1 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:flex-row sm:items-center sm:p-4"
           >
-            <div>
-              <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{item.label}</div>
-              <div className="text-sm font-semibold text-foreground mt-0.5">{item.value}</div>
+            <div className="min-w-0">
+              <div className="truncate text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{item.label}</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums text-foreground">{item.value}</div>
             </div>
-            <div className="text-[10px] text-muted-foreground text-right w-16 leading-tight">{item.detail}</div>
-          </motion.div>
+            <div className="text-[11px] font-medium text-muted-foreground sm:text-right">{item.detail}</div>
+          </div>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="h-full"
-        >
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="h-full">
           <ProfitMetricsCard profitData={analytics?.profit_period_estimates} />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
-          className="h-full"
-        >
+        </div>
+        <div className="h-full">
           <AnalyticsChart data={analytics?.monthly_trends} />
-        </motion.div>
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.4 }}
-          className="min-w-0"
-        >
-          <div className="flex items-center justify-between mb-4">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-semibold tracking-tight">Recent Transactions</h3>
+              <h3 className="text-lg font-bold tracking-tight text-foreground">Recent Transactions</h3>
               <p className="text-sm text-muted-foreground">Latest operations touching payment rails.</p>
             </div>
-            <Button asChild variant="ghost" size="sm" className="text-brand">
+            <Button asChild variant="ghost" size="sm" className="font-semibold text-primary hover:bg-primary/10">
               <Link href="/admin/transactions">View All</Link>
             </Button>
           </div>
@@ -214,15 +196,11 @@ export default function AdminOverviewPage() {
             emptyMessage="Transactions will appear here once admin endpoints return data."
             headerActions={DateFilter}
           />
-        </motion.div>
+        </div>
         
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.45 }}
-        >
+        <div className="min-w-0">
           <ProviderBalancesWidget />
-        </motion.div>
+        </div>
       </div>
     </div>
   );
