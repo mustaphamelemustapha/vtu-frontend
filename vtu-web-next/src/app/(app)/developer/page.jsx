@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Copy, RefreshCw, Trash2, Code2 } from 'lucide-react';
+import { Check, CheckCircle2, Copy, RefreshCw, Trash2, Code2, ExternalLink } from 'lucide-react';
 import { getActiveBrand } from '@/lib/brand';
 
 export default function DeveloperPage() {
@@ -23,6 +24,7 @@ export default function DeveloperPage() {
 
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [copiedField, setCopiedField] = useState('');
 
 
   const load = useCallback(async () => {
@@ -55,6 +57,13 @@ export default function DeveloperPage() {
         body: JSON.stringify({ additional_info: '' })
       });
       setDeveloperState(data);
+      if (data.developer_status === 'approved') {
+        try {
+          const webhookRes = await apiFetch('/developer/webhook/config');
+          setWebhookUrl(webhookRes.webhook_url || '');
+          setWebhookSecret(webhookRes.webhook_secret || '');
+        } catch {}
+      }
     } finally {
       setActionLoading(false);
     }
@@ -106,8 +115,13 @@ export default function DeveloperPage() {
     }
   };
 
-  const copyToClipboard = (text) => {
+  const copyToClipboard = (text, field = '') => {
+    if (!text) return;
     navigator.clipboard.writeText(text);
+    if (field) {
+      setCopiedField(field);
+      window.setTimeout(() => setCopiedField(''), 1800);
+    }
   };
 
   if (loading) {
@@ -121,6 +135,14 @@ export default function DeveloperPage() {
       <PageHeader
         title="Developer API"
         description="Manage your API credentials, endpoints, and webhooks for system integrations."
+        actions={
+          <Link href="/developer/docs">
+            <Button variant="outline" size="sm" className="gap-1.5">
+              <ExternalLink className="w-4 h-4" />
+              API Documentation
+            </Button>
+          </Link>
+        }
       />
 
       <div className="flex justify-between items-center bg-card border border-border p-4 rounded-xl">
@@ -189,25 +211,39 @@ export default function DeveloperPage() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium leading-none text-muted-foreground">LIVE API Public Key</label>
                       <div className="flex gap-2">
-                        <Input readOnly value={developerState.api_public_key} className="font-mono text-sm bg-secondary" />
-                        <Button variant="secondary" size="icon" onClick={() => copyToClipboard(developerState.api_public_key)}>
-                          <Copy className="w-4 h-4" />
+                        <Input readOnly value={developerState.api_public_key || ''} className="font-mono text-sm bg-secondary" />
+                        <Button variant="secondary" size="icon" onClick={() => copyToClipboard(developerState.api_public_key, 'live_pub')}>
+                          {copiedField === 'live_pub' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
                         </Button>
                       </div>
                     </div>
 
-                    {developerState.api_secret_key && (
+                    {developerState.api_secret_key ? (
                       <div className="space-y-2 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
                         <label className="text-sm font-medium leading-none text-emerald-600 dark:text-emerald-400">LIVE API Secret Key (Copy this now!)</label>
                         <p className="text-xs text-emerald-600/80 dark:text-emerald-400/80 pb-1">
-                          For security reasons, this secret key will never be shown again.
+                          Use this key in your <code className="font-mono">Authorization: Token ...</code> header. For security, it is only shown once — save it in your server config now.
                         </p>
                         <div className="flex gap-2">
                           <Input readOnly value={developerState.api_secret_key} className="font-mono text-sm bg-background border-emerald-500/30 text-emerald-600 dark:text-emerald-400" />
-                          <Button variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10" size="icon" onClick={() => copyToClipboard(developerState.api_secret_key)}>
-                            <Copy className="w-4 h-4" />
+                          <Button variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10" size="icon" onClick={() => copyToClipboard(developerState.api_secret_key, 'live_sec')}>
+                            {copiedField === 'live_sec' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                           </Button>
                         </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 p-4 bg-amber-500/10 border border-amber-500/25 rounded-lg">
+                        <label className="text-sm font-medium leading-none text-amber-600 dark:text-amber-400">LIVE API Secret Key</label>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <Input readOnly value="mele_live_************************" className="font-mono text-sm bg-background text-muted-foreground" />
+                          <Button variant="default" onClick={generateKeys} disabled={actionLoading} className="shrink-0">
+                            <RefreshCw className="w-4 h-4 mr-2" />
+                            {actionLoading ? 'Generating...' : 'Generate New Live Key'}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          For security, secret keys are hidden after initial setup. Haven&apos;t copied your <code className="font-mono">mele_live_...</code> secret key yet? Click <strong>Generate New Live Key</strong> to display a fresh one right here.
+                        </p>
                       </div>
                     )}
                   </div>

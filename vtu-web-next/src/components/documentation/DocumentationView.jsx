@@ -64,6 +64,7 @@ const NETWORK_COLORS = {
 export default function DocumentationView() {
   const brand = getActiveBrand();
   const [activeTab, setActiveTab] = useState('curl');
+  const [webhookTab, setWebhookTab] = useState('javascript');
   const [copiedKey, setCopiedKey] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNetwork, setSelectedNetwork] = useState('ALL');
@@ -73,7 +74,12 @@ export default function DocumentationView() {
   const [livePlans, setLivePlans] = useState([]);
   const [plansLoading, setPlansLoading] = useState(true);
 
-  const apiBase = brand.key === 'mzdata' ? 'https://api.mzdata.org/api/v1' : 'https://api.meledata.ng/api/v1';
+  const apiBase =
+    brand.key === 'mzdata'
+      ? 'https://api.mzdata.org/api/v1'
+      : brand.key === 'kullomadata'
+        ? 'https://api.kullomadata.com/api/v1'
+        : 'https://api.meledata.ng/api/v1';
   const siteUrl = brand.url || 'https://meledata.ng';
 
   // Load public plans
@@ -179,13 +185,13 @@ export default function DocumentationView() {
             </Link>
 
             <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-zinc-400">
-              <a href="#quick-setup" className="hover:text-white transition-colors">Quick Setup</a>
+              <a href="#quick-setup" className="hover:text-white transition-colors">Integration Guide</a>
               <a href="#plan-ids" className="hover:text-blue-400 text-blue-400/90 transition-colors flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 text-amber-400" /> Plan IDs Table
+                <Zap className="h-3.5 w-3.5 text-amber-400" /> Plan IDs
               </a>
-              <a href="#data-endpoint" className="hover:text-white transition-colors">Data API</a>
-              <a href="#airtime-endpoint" className="hover:text-white transition-colors">Airtime API</a>
-              <a href="#balance-endpoint" className="hover:text-white transition-colors">Check Balance</a>
+              <a href="#data-endpoint" className="hover:text-white transition-colors">Data & Airtime</a>
+              <a href="#webhooks" className="hover:text-white transition-colors">Webhooks</a>
+              <a href="#sandbox" className="hover:text-white transition-colors">Sandbox</a>
             </nav>
           </div>
 
@@ -267,6 +273,13 @@ export default function DocumentationView() {
                 </span>
                 <span className="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-400">GET</span>
               </a>
+              <a href="#plans-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+                <span className="flex items-center gap-2">
+                  <Layers className="h-3.5 w-3.5 text-cyan-400" />
+                  Fetch Live Plans (API)
+                </span>
+                <span className="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-400">GET</span>
+              </a>
               <a href="#data-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
                 <span className="flex items-center gap-2">
                   <Wifi className="h-3.5 w-3.5 text-blue-400" />
@@ -297,8 +310,12 @@ export default function DocumentationView() {
             </div>
             <div className="space-y-1">
               <a href="#webhooks" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
-                <Send className="h-3.5 w-3.5" />
-                Webhooks (Instant Delivery)
+                <Send className="h-3.5 w-3.5 text-emerald-400" />
+                Webhooks & Signatures
+              </a>
+              <a href="#sandbox" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+                <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
+                Sandbox Testing Mode
               </a>
               <a href="#error-codes" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
                 <AlertCircle className="h-3.5 w-3.5" />
@@ -350,49 +367,97 @@ export default function DocumentationView() {
             </div>
           </div>
 
-          {/* ━━━ SECTION 1: QUICK 3-STEP SETUP (FOR RESELLERS & NON-DEV) ━━━ */}
-          <section id="quick-setup" className="scroll-mt-24">
+          {/* ━━━ SECTION 1: COMPLETE INTEGRATION PROCESS (DEVELOPERS & RESELLERS) ━━━ */}
+          <section id="quick-setup" className="scroll-mt-24 space-y-6">
             <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-b from-blue-950/20 to-zinc-900/40 p-6 sm:p-8 backdrop-blur-xl">
               <div className="flex items-center gap-2.5 text-blue-400 font-bold text-sm uppercase tracking-wider mb-2">
-                <Smartphone className="h-4 w-4" /> Non-Technical Guide
+                <Code2 className="h-4 w-4" /> Step-by-Step Integration Process
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
-                Connecting from WordPress or a VTU Website? (3 Easy Steps)
+                How to Integrate {brand.name} API in 5 Minutes
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-6 max-w-2xl">
-                Most VTU owners use ready-made software (like WordPress VTU plugins, Smart Recharge, or Monster VTU). You do not need to write code — just follow these 3 simple steps:
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-6 max-w-3xl">
+                Whether you are connecting a custom Node.js / PHP / Python backend or a ready-made VTU portal, follow these 5 steps from signup to live production vending:
               </p>
 
-              <div className="grid sm:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-5 space-y-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-sm">
-                    1
+              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                {[
+                  {
+                    step: '1',
+                    title: 'Activate Developer Access',
+                    body: (
+                      <>
+                        Sign up or <Link href="/login" className="text-blue-400 underline">log in</Link>, open the <Link href="/developer" className="text-blue-400 underline font-semibold">Developer / API</Link> page, and click <strong>Request / Activate API Access</strong>.
+                      </>
+                    ),
+                  },
+                  {
+                    step: '2',
+                    title: 'Generate Live & Test Keys',
+                    body: (
+                      <>
+                        Click <strong>Generate API Keys</strong> and copy your Live Secret (<code className="text-zinc-300 font-mono text-[10px]">mele_live_...</code>) and Sandbox Test Secret (<code className="text-sky-300 font-mono text-[10px]">mele_test_...</code>) immediately.
+                      </>
+                    ),
+                  },
+                  {
+                    step: '3',
+                    title: 'Test Free in Sandbox',
+                    body: (
+                      <>
+                        Use your <code className="text-sky-300 font-mono text-[10px]">mele_test_...</code> key with a virtual <strong>₦1,000,000</strong> balance — no live wallet funding required to test delivery & failure flows.
+                      </>
+                    ),
+                  },
+                  {
+                    step: '4',
+                    title: 'Set Webhook & Sync Plans',
+                    body: (
+                      <>
+                        Add your HTTPS Webhook URL on <Link href="/developer" className="text-blue-400 underline">/developer</Link> to receive instant callbacks, and fetch live plan IDs from <code className="text-zinc-300 font-mono text-[10px]">GET /data/plans</code>.
+                      </>
+                    ),
+                  },
+                  {
+                    step: '5',
+                    title: 'Fund Wallet & Go Live',
+                    body: (
+                      <>
+                        Fund your {brand.name} wallet via your dedicated virtual account, swap to <code className="text-emerald-300 font-mono text-[10px]">mele_live_...</code>, and start vending!
+                      </>
+                    ),
+                  },
+                ].map((item) => (
+                  <div key={item.step} className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4 space-y-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white font-extrabold text-xs">
+                      {item.step}
+                    </div>
+                    <h3 className="font-bold text-xs text-white">{item.title}</h3>
+                    <p className="text-[11px] text-zinc-400 leading-relaxed">{item.body}</p>
                   </div>
-                  <h3 className="font-bold text-sm text-white">Get Your API Key</h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    Log in to <Link href="/login" className="text-blue-400 underline">your account</Link>, go to the <strong>Developer / API</strong> tab, and click <strong>Generate API Key</strong>. Copy your live key (<code className="text-zinc-300 font-mono text-[10px]">mele_live_...</code>).
-                  </p>
-                </div>
+                ))}
+              </div>
+            </div>
+          </section>
 
-                <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-5 space-y-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-sm">
-                    2
-                  </div>
-                  <h3 className="font-bold text-sm text-white">Fund Your Wallet</h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    Transfer funds into your dedicated virtual account. Whenever your customers buy data on your site, your {brand.name} wallet is automatically debited at wholesale cost.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-5 space-y-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-sm">
-                    3
-                  </div>
-                  <h3 className="font-bold text-sm text-white">Paste Plan IDs</h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    In your VTU plugin settings, enter our Base URL and match your data packages with the numerical <strong>Plan IDs</strong> in the table below. That is all!
-                  </p>
-                </div>
+          {/* ━━━ BASE URLS ━━━ */}
+          <section id="base-urls" className="scroll-mt-24 space-y-4">
+            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+              <ExternalLink className="h-5 w-5 text-blue-400" /> Base URLs & Environments
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Both <strong>Live</strong> and <strong>Sandbox Test</strong> requests use the same Base URL — the environment is automatically determined by your API key prefix (<code className="text-emerald-400 font-mono">mele_live_...</code> vs <code className="text-sky-400 font-mono">mele_test_...</code>).
+            </p>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-emerald-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Production (Live Vending)</div>
+                <div className="font-mono text-xs text-white break-all">{apiBase}/developer</div>
+                <div className="text-[11px] text-zinc-400">Key prefix: <code className="text-emerald-300 font-mono">mele_live_...</code> (Debits real wallet)</div>
+              </div>
+              <div className="rounded-2xl border border-sky-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">Sandbox (Free Testing)</div>
+                <div className="font-mono text-xs text-white break-all">{apiBase}/developer</div>
+                <div className="text-[11px] text-zinc-400">Key prefix: <code className="text-sky-300 font-mono">mele_test_...</code> (₦1,000,000 virtual wallet)</div>
               </div>
             </div>
           </section>
@@ -633,6 +698,52 @@ export default function DocumentationView() {
   "data": {
     "balance": 45200.00,
     "currency": "NGN"
+  }
+}`}
+              </pre>
+            </div>
+          </section>
+
+          {/* ━━━ SECTION 4B: FETCH LIVE PLANS ENDPOINT ━━━ */}
+          <section id="plans-endpoint" className="scroll-mt-24 space-y-4">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">GET</span>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">Fetch Live Data Plans &amp; Your API Prices</h2>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Programmatically pull all active data bundles, plan IDs, and your exact reseller rates so your platform stays automatically synced.
+            </p>
+            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+              <div>
+                <span className="text-emerald-400 font-bold mr-2">GET</span>
+                <span>{apiBase}/developer/data/plans</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(`${apiBase}/developer/data/plans`, 'plans_url')}
+                className="text-zinc-400 hover:text-white"
+              >
+                {copiedKey === 'plans_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+              <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
+{`{
+  "status": true,
+  "message": "Data plans retrieved successfully",
+  "data": {
+    "plans": [
+      {
+        "plan_id": 402,
+        "plan_code": "1001",
+        "network": "MTN",
+        "plan_name": "1.0 GB SME Data",
+        "data_size": "1GB",
+        "validity": "30 Days",
+        "price": 259.0
+      }
+    ]
   }
 }`}
               </pre>
@@ -886,24 +997,209 @@ console.log(data);`}</pre>
           <section id="status-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">GET</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Query Transaction Status</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">Query Data &amp; Airtime Transaction Status</h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              In case of carrier network delays or server timeouts, re-query the transaction by passing your unique reference.
+              Check the real-time status of any <strong>Data</strong> or <strong>Airtime</strong> transaction using the <code className="text-zinc-200 font-mono">reference</code> / <code className="text-zinc-200 font-mono">request-id</code> you submitted at purchase time.
             </p>
 
             <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
-              <div>
-                <span className="text-emerald-400 font-bold mr-2">GET</span>
-                <span>{apiBase}/developer/data/status?ref=YOUR_REFERENCE</span>
+              <div className="space-y-1">
+                <div>
+                  <span className="text-emerald-400 font-bold mr-2">GET</span>
+                  <span>{apiBase}/developer/airtime/status?ref=YOUR_REFERENCE</span>
+                </div>
+                <div className="text-[11px] text-zinc-500">
+                  Aliases: <code className="text-zinc-400">/developer/data/status?ref=...</code> or <code className="text-zinc-400">/developer/transaction/status?ref=...</code>
+                </div>
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy(`${apiBase}/developer/data/status?ref=YOUR_REFERENCE`, 'status_url')}
+                onClick={() => handleCopy(`${apiBase}/developer/transaction/status?ref=YOUR_REFERENCE`, 'status_url')}
                 className="text-zinc-400 hover:text-white"
               >
                 {copiedKey === 'status_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
+            </div>
+
+            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+              <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
+{`{
+  "status": true,
+  "message": "Transaction found",
+  "data": {
+    "reference": "ORD_17849201",
+    "status": "delivered",
+    "network": "mtn",
+    "mobile_number": "08012345678",
+    "plan": "1001",
+    "amount_charged": 259.0,
+    "message": "Data plan delivered to 08012345678 successfully.",
+    "livemode": true,
+    "mode": "live"
+  }
+}`}
+              </pre>
+            </div>
+          </section>
+
+          {/* ━━━ SECTION 7B: WEBHOOKS & SIGNATURE VERIFICATION ━━━ */}
+          <section id="webhooks" className="scroll-mt-24 space-y-5">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">WEBHOOK</span>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">Webhooks &amp; Callback Verification</h2>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Whenever a pending Data or Airtime transaction finishes (<code className="text-emerald-400 font-mono">delivered</code> or <code className="text-rose-400 font-mono">failed</code>), {brand.name} dispatches an HTTP <code className="text-zinc-200 font-mono">POST</code> JSON callback to your configured Webhook URL.
+            </p>
+
+            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 space-y-1">
+              <div>
+                <span className="text-blue-400 font-bold mr-2">POST</span>
+                <span>{apiBase}/developer/webhook/config</span>
+                <span className="text-zinc-500 ml-2">(or configure inside <Link href="/developer" className="text-blue-400 underline">/developer</Link>)</span>
+              </div>
+              <div className="text-[11px] text-zinc-400">
+                Body: <code className="text-zinc-200">{`{"webhook_url": "https://your-domain.com/webhooks/vtu"}`}</code> — returns your <code className="text-amber-300">webhook_secret</code> (<code className="text-amber-300">whsec_...</code>).
+              </div>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
+                <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Incoming Webhook Payload</div>
+                <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
+{`{
+  "event": "transaction.updated",
+  "data": {
+    "reference": "YOUR_CLIENT_REFERENCE",
+    "status": "delivered",
+    "amount": 259.0,
+    "network": "MTN",
+    "mobile_number": "08012345678",
+    "timestamp": "2026-11-30T21:10:00Z"
+  }
+}`}
+                </pre>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 space-y-2.5 text-xs">
+                <div className="text-[11px] font-bold uppercase text-amber-400 font-mono">Authenticity Verification (HMAC-SHA512)</div>
+                <p className="text-zinc-400 leading-relaxed">
+                  Every callback includes the <code className="text-zinc-200 font-mono">X-Mele-Signature</code> HTTP header. Compute an <strong>HMAC-SHA512</strong> hex digest of the raw JSON body using your <code className="text-amber-300 font-mono">webhook_secret</code> (<code className="text-amber-300 font-mono">whsec_...</code>) and compare safely.
+                </p>
+                <div className="rounded-lg bg-zinc-900/80 border border-zinc-800 p-2.5 font-mono text-[11px] text-zinc-300">
+                  Header: <span className="text-blue-400">X-Mele-Signature</span><br />
+                  Algorithm: <span className="text-emerald-400">HMAC-SHA512 (hex)</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden">
+              <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2">
+                <div className="flex items-center gap-1">
+                  {['javascript', 'php', 'python'].map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => setWebhookTab(lang)}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-all ${
+                        webhookTab === lang
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+                      }`}
+                    >
+                      {lang === 'javascript' ? 'Node.JS' : lang}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const code = webhookTab === 'javascript'
+                      ? `const crypto = require('crypto');\n\napp.post('/webhooks/vtu', (req, res) => {\n  const secret = process.env.WEBHOOK_SECRET; // whsec_...\n  const sig = req.headers['x-mele-signature'];\n  const expected = crypto\n    .createHmac('sha512', secret)\n    .update(JSON.stringify(req.body))\n    .digest('hex');\n  if (sig !== expected) return res.status(401).send('Invalid signature');\n\n  const { reference, status } = req.body.data;\n  // Update order status in your database\n  res.status(200).json({ status: 'ok' });\n});`
+                      : webhookTab === 'php'
+                      ? `<?php\n$secret = getenv('WEBHOOK_SECRET'); // whsec_...\n$raw = file_get_contents('php://input');\n$sig = $_SERVER['HTTP_X_MELE_SIGNATURE'] ?? '';\n$expected = hash_hmac('sha512', $raw, $secret);\nif (!hash_equals($expected, $sig)) {\n  http_response_code(401);\n  exit('Invalid signature');\n}\n$event = json_decode($raw, true);\n// Handle $event['data']['reference'] and $event['data']['status']\nhttp_response_code(200);`
+                      : `import hmac, hashlib, os\n\ndef verify_webhook(raw_body: bytes, signature: str) -> bool:\n    secret = os.environ["WEBHOOK_SECRET"].encode("utf-8")\n    expected = hmac.new(secret, raw_body, hashlib.sha512).hexdigest()\n    return hmac.compare_digest(expected, signature or "")`;
+                    handleCopy(code, 'wh_code');
+                  }}
+                  className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 font-semibold"
+                >
+                  {copiedKey === 'wh_code' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  Copy Code
+                </button>
+              </div>
+              <div className="p-4 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed">
+                {webhookTab === 'javascript' && (
+                  <pre>{`const crypto = require('crypto');
+
+app.post('/webhooks/vtu', (req, res) => {
+  const secret = process.env.WEBHOOK_SECRET; // whsec_...
+  const sig = req.headers['x-mele-signature'];
+  const expected = crypto
+    .createHmac('sha512', secret)
+    .update(JSON.stringify(req.body))
+    .digest('hex');
+  if (sig !== expected) return res.status(401).send('Invalid signature');
+
+  const { reference, status } = req.body.data;
+  // Update order status in your database
+  res.status(200).json({ status: 'ok' });
+});`}</pre>
+                )}
+                {webhookTab === 'php' && (
+                  <pre>{`<?php
+$secret = getenv('WEBHOOK_SECRET'); // whsec_...
+$raw = file_get_contents('php://input');
+$sig = $_SERVER['HTTP_X_MELE_SIGNATURE'] ?? '';
+$expected = hash_hmac('sha512', $raw, $secret);
+if (!hash_equals($expected, $sig)) {
+  http_response_code(401);
+  exit('Invalid signature');
+}
+$event = json_decode($raw, true);
+// Handle $event['data']['reference'] and $event['data']['status']
+http_response_code(200);`}</pre>
+                )}
+                {webhookTab === 'python' && (
+                  <pre>{`import hmac, hashlib, os
+
+def verify_webhook(raw_body: bytes, signature: str) -> bool:
+    secret = os.environ["WEBHOOK_SECRET"].encode("utf-8")
+    expected = hmac.new(secret, raw_body, hashlib.sha512).hexdigest()
+    return hmac.compare_digest(expected, signature or "")`}</pre>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* ━━━ SECTION 7C: SANDBOX TESTING MODE ━━━ */}
+          <section id="sandbox" className="scroll-mt-24 space-y-4">
+            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-sky-400" /> Sandbox Testing Mode (No Funding Needed)
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Test your entire integration (balance check, data, airtime, and status queries) without depositing real funds:
+            </p>
+            <div className="grid sm:grid-cols-3 gap-4 text-xs">
+              <div className="rounded-2xl border border-sky-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+                <div className="font-bold text-sky-400">1. Use Test Secret Key</div>
+                <p className="text-zinc-400 leading-relaxed">
+                  Replace <code className="text-zinc-200 font-mono">mele_live_</code> with <code className="text-sky-300 font-mono">mele_test_</code> (or use the Test Key shown on <Link href="/developer" className="text-blue-400 underline">/developer</Link>).
+                </p>
+              </div>
+              <div className="rounded-2xl border border-emerald-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+                <div className="font-bold text-emerald-400">2. Simulate Success</div>
+                <p className="text-zinc-400 leading-relaxed">
+                  Starts with <strong>₦1,000,000</strong> virtual balance. Any standard phone number (e.g. <code className="text-zinc-200 font-mono">08012345678</code>) returns <code className="text-emerald-400 font-mono">delivered</code>.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-rose-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+                <div className="font-bold text-rose-400">3. Simulate Failure</div>
+                <p className="text-zinc-400 leading-relaxed">
+                  Send a phone number ending in <code className="text-rose-300 font-mono">0000</code> (e.g. <code className="text-zinc-200 font-mono">08012340000</code>) to simulate a carrier timeout / <code className="text-rose-400 font-mono">failed</code> response.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -965,11 +1261,11 @@ console.log(data);`}</pre>
                 },
                 {
                   q: 'Where do I find my API Key?',
-                  a: 'Log into your Mele Data account, click on the Developer or API menu on the left (or your Profile), and click "Generate API Key". Your live secret key will be displayed once.',
+                  a: `Log into your ${brand.name} account, open the Developer / API page, and click "Generate API Key". Your live and test secret keys will be displayed once.`,
                 },
                 {
                   q: 'Can I test without spending real money?',
-                  a: 'Yes! Prefix your API key with mele_test_ (e.g. mele_test_pub_... or mele_test_live_...). Test mode provides a simulated ₦1,000,000 sandbox wallet and simulates real delivery without charging real funds.',
+                  a: 'Yes! Use your Test Secret Key (prefixed with mele_test_..., or mele_test_pub_... for public key). Test mode provides a simulated ₦1,000,000 sandbox wallet without charging real funds.',
                 },
                 {
                   q: 'Which WordPress / VTU plugins are compatible?',
