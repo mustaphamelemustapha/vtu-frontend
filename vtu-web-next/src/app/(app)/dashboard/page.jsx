@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -31,74 +30,21 @@ import {
   Zap,
 } from 'lucide-react';
 import { apiFetch, getProfile } from '@/lib/api';
-import { formatDateTime, formatMoney, formatBankDisplayName, getBankAppSearchHint, formatAccountNumber, sortFundingAccounts, getBankStyle } from '@/lib/format';
-import { quickActions } from '@/lib/nav';
+import { formatMoney, formatBankDisplayName, getBankAppSearchHint, formatAccountNumber, sortFundingAccounts, getBankStyle } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { MetricCard } from '@/components/metric-card';
-import { PageHeader } from '@/components/page-header';
-import { buildReferralUrl } from '@/lib/site';
 import { LinkBvnNinModal } from '@/components/link-bvn-nin-modal';
 
 function emptyOrRows(value) {
   return Array.isArray(value) ? value : [];
 }
 
-const actionDetails = {
-  '/buy-data': {
-    kicker: 'Most used',
-    description: 'Purchase mobile data with a guided flow and clean confirmation.',
-    cta: 'Buy data',
-    tone: 'from-blue-500/16 via-blue-500/8 to-transparent border-blue-300/70',
-    iconTone: 'bg-blue-500 text-white shadow-blue-500/20',
-  },
-  '/services': {
-    kicker: 'Catalog',
-    description: 'Browse available VTU services from one organized page.',
-    cta: 'Open services',
-    tone: 'from-sky-500/14 via-sky-500/7 to-transparent border-sky-300/70',
-    iconTone: 'bg-sky-500 text-white shadow-sky-500/20',
-  },
-  '/wallet': {
-    kicker: 'Funding',
-    description: 'Check balance, view account details, and fund your wallet.',
-    cta: 'Open wallet',
-    tone: 'from-emerald-500/14 via-emerald-500/7 to-transparent border-emerald-300/70',
-    iconTone: 'bg-emerald-500 text-white shadow-emerald-500/20',
-  },
-  '/history': {
-    kicker: 'Records',
-    description: 'Review recent purchases, payments, and transaction status.',
-    cta: 'View history',
-    tone: 'from-amber-500/14 via-amber-500/7 to-transparent border-amber-300/70',
-    iconTone: 'bg-amber-500 text-white shadow-amber-500/20',
-  },
-  '/referrals': {
-    kicker: 'Growth',
-    description: 'Share your referral code and track invite activity.',
-    cta: 'Open referrals',
-    tone: 'from-violet-500/14 via-violet-500/7 to-transparent border-violet-300/70',
-    iconTone: 'bg-violet-500 text-white shadow-violet-500/20',
-  },
-  '/profile': {
-    kicker: 'Account',
-    description: 'Manage your profile, account details, and security settings.',
-    cta: 'View profile',
-    tone: 'from-slate-500/12 via-slate-500/6 to-transparent border-border',
-    iconTone: 'bg-slate-800 text-white shadow-slate-900/10 dark:bg-slate-200 dark:text-slate-950',
-  },
-};
-
 export default function DashboardPage() {
-  const router = useRouter();
   const profile = getProfile();
   const [summary, setSummary] = useState(null);
   const [fastWallet, setFastWallet] = useState(null);
   const [referrals, setReferrals] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 20;
 
 
   const [refreshing, setRefreshing] = useState(false);
@@ -160,23 +106,8 @@ export default function DashboardPage() {
 
   const wallet = fastWallet || summary?.wallet || {};
   const txs = emptyOrRows(summary?.transactions);
-  
-  const paginatedTransactions = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return txs.slice(start, start + itemsPerPage);
-  }, [txs, currentPage]);
-
-  const totalPages = Math.ceil(txs.length / itemsPerPage);
-  const announcements = emptyOrRows(summary?.announcements).slice(0, 3);
   const bankTransfer = summary?.bank_transfer_accounts || {};
   const sortedFundingAccounts = useMemo(() => sortFundingAccounts(bankTransfer?.accounts || []), [bankTransfer?.accounts]);
-  const primaryFundingAccount = sortedFundingAccounts[0] || null;
-  const referralCode = referrals?.referral_code || profile?.referral_code || '—';
-  const referralLink = buildReferralUrl(referrals?.referral_code || profile?.referral_code || '');
-  const quickStats = useMemo(() => [
-    { label: 'Wallet balance', value: wallet.balance !== undefined ? `₦${formatMoney(wallet.balance || 0)}` : '₦...', detail: 'Live available balance', icon: CircleDollarSign, tone: 'brand' },
-    { label: 'Rewards earned', value: loading && !referrals ? '₦...' : `₦${formatMoney(referrals?.total_earned ?? 0)}`, detail: 'Referral revenue', icon: Gift, tone: 'violet' },
-  ], [wallet.balance, referrals?.total_earned, loading, referrals]);
 
   const copyFundingAccount = useCallback(async (accountNumber) => {
     if (!accountNumber) return;
