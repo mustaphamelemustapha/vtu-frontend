@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { PremiumReceipt } from '@/components/service-ui';
+import { CheckoutPinModal, MobileStickyActionBar } from '@/components/checkout-pin-modal';
 import { TransactionReceiptModal } from '@/components/transaction-receipt-modal';
 import { buildTransactionReceipt } from '@/lib/receipt';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -101,6 +102,7 @@ export default function CableTvPage() {
   // Receipt modal state
   const [receipt, setReceipt] = useState(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -198,12 +200,16 @@ export default function CableTvPage() {
   const phoneError = cleanPhone && !validNigerianPhone(phone) ? 'Enter a valid Nigerian phone number.' : '';
   const packageAmount = selectedPackage?.amount ? Number(selectedPackage.amount) : 0;
 
+  const walletBalance = Number(wallet?.balance || 0);
+  const isBalanceInsufficient = Boolean(selectedPackage && packageAmount > 0 && walletBalance < packageAmount);
+
   const canSubmit = Boolean(
     provider &&
     cleanCard &&
     cleanCard.length >= 5 &&
     selectedPackage &&
     packageAmount > 0 &&
+    !isBalanceInsufficient &&
     !phoneError &&
     !busy
   );
@@ -258,7 +264,7 @@ export default function CableTvPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-5 pb-36 md:pb-8">
+      <div className="space-y-5 pb-40 lg:pb-32 xl:pb-8">
         {/* Main 2-Column Grid */}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           {/* Left Column: Banner + Form */}
@@ -495,8 +501,8 @@ export default function CableTvPage() {
               ]}
               total={formatMoney(packageAmount)}
               totalLabel="Total Amount"
-              buttonText={busy ? 'Processing...' : `Pay ₦${formatMoney(packageAmount)}`}
-              onConfirm={handleSubmit}
+              buttonText={busy ? 'Processing...' : isBalanceInsufficient ? 'Insufficient Balance' : `Pay ₦${formatMoney(packageAmount)}`}
+              onConfirm={() => setShowCheckoutModal(true)}
               isBusy={busy}
               disabled={!canSubmit}
               errorMessage={errorMessage}
@@ -506,6 +512,35 @@ export default function CableTvPage() {
         </div>
 
       </div>
+
+      <MobileStickyActionBar
+        visible={Boolean(selectedPackage)}
+        label={`${selectedProviderInfo.name} • ${selectedPackage?.name || ''}`}
+        amount={packageAmount}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        canSubmit={canSubmit}
+        busy={busy}
+        buttonText="Subscribe"
+        disabledText="Enter IUC"
+        onAction={() => setShowCheckoutModal(true)}
+      />
+
+      <CheckoutPinModal
+        open={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+        eyebrow="Confirm Cable TV Subscription"
+        title={`${selectedProviderInfo.name} • ${selectedPackage?.name || ''}`}
+        items={[
+          { label: 'Smartcard / IUC', value: cleanCard || '—' },
+          ...(verifiedCustomer ? [{ label: 'Customer', value: verifiedCustomer }] : []),
+        ]}
+        total={packageAmount}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        busy={busy}
+        onVerifiedPurchase={handleSubmit}
+      />
 
       {/* Transaction Receipt Modal */}
       {receipt && (

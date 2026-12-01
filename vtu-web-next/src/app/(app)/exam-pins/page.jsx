@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { PremiumReceipt } from '@/components/service-ui';
+import { CheckoutPinModal, MobileStickyActionBar } from '@/components/checkout-pin-modal';
 import { TransactionReceiptModal } from '@/components/transaction-receipt-modal';
 import { buildTransactionReceipt } from '@/lib/receipt';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -117,6 +118,7 @@ export default function ExamPinsPage() {
   const [copiedPinIndex, setCopiedPinIndex] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -161,10 +163,14 @@ export default function ExamPinsPage() {
   const cleanPhone = normalizePhone(phone);
   const phoneError = cleanPhone && !validNigerianPhone(phone) ? 'Enter a valid Nigerian phone number.' : '';
 
+  const walletBalance = Number(wallet?.balance || 0);
+  const isBalanceInsufficient = Boolean(wallet && totalAmount > 0 && walletBalance < totalAmount);
+
   const canSubmit = Boolean(
     selectedExam &&
     quantity >= 1 &&
     quantity <= 10 &&
+    !isBalanceInsufficient &&
     !phoneError &&
     !busy
   );
@@ -242,7 +248,7 @@ export default function ExamPinsPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-5 pb-36 md:pb-8">
+      <div className="space-y-5 pb-40 lg:pb-32 xl:pb-8">
         {/* Main 2-Column Grid */}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           {/* Left Column: Banner + Generated PINs + Form */}
@@ -472,8 +478,8 @@ export default function ExamPinsPage() {
               ]}
               total={formatMoney(totalAmount)}
               totalLabel="Total Cost"
-              buttonText={busy ? 'Generating PIN...' : `Buy ${quantity} ${quantity === 1 ? 'PIN' : 'PINs'} (₦${formatMoney(totalAmount)})`}
-              onConfirm={handleSubmit}
+              buttonText={busy ? 'Generating PIN...' : isBalanceInsufficient ? 'Insufficient Balance' : `Buy ${quantity} ${quantity === 1 ? 'PIN' : 'PINs'} (₦${formatMoney(totalAmount)})`}
+              onConfirm={() => setShowCheckoutModal(true)}
               isBusy={busy}
               disabled={!canSubmit}
               errorMessage={errorMessage}
@@ -483,6 +489,36 @@ export default function ExamPinsPage() {
         </div>
 
       </div>
+
+      <MobileStickyActionBar
+        visible={Boolean(selectedExam && totalAmount > 0)}
+        label={`${currentExamInfo.name} • ${quantity} ${quantity === 1 ? 'PIN' : 'PINs'}`}
+        amount={totalAmount}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        canSubmit={canSubmit}
+        busy={busy}
+        buttonText={`Buy ${quantity} ${quantity === 1 ? 'PIN' : 'PINs'}`}
+        disabledText="Complete Details"
+        onAction={() => setShowCheckoutModal(true)}
+      />
+
+      <CheckoutPinModal
+        open={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+        eyebrow="Confirm Exam PIN Purchase"
+        title={`${currentExamInfo.name} Result Checker`}
+        items={[
+          { label: 'Quantity', value: `${quantity} ${quantity === 1 ? 'PIN' : 'PINs'}` },
+          { label: 'Unit Price', value: `₦${formatMoney(unitPrice)}` },
+          ...(cleanPhone ? [{ label: 'Recipient', value: cleanPhone }] : []),
+        ]}
+        total={totalAmount}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        busy={busy}
+        onVerifiedPurchase={handleSubmit}
+      />
 
       {/* Transaction Receipt Modal */}
       {receipt && (

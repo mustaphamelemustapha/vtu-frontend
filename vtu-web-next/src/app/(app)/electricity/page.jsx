@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { PremiumReceipt } from '@/components/service-ui';
+import { CheckoutPinModal, MobileStickyActionBar } from '@/components/checkout-pin-modal';
 import { TransactionReceiptModal } from '@/components/transaction-receipt-modal';
 import { buildTransactionReceipt } from '@/lib/receipt';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -58,6 +59,7 @@ function validNigerianPhone(value) {
 export default function ElectricityPage() {
   const [wallet, setWallet] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   
@@ -229,7 +231,7 @@ export default function ElectricityPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-6 pb-28 md:pb-8">
+      <div className="space-y-6 pb-40 lg:pb-32 xl:pb-8">
         
         {/* Header with Balance & Fund Button */}
         {/* Main Content Layout */}
@@ -481,7 +483,7 @@ export default function ElectricityPage() {
               total={parsedAmount > 0 ? formatMoney(parsedAmount) : '0.00'}
               totalLabel="Amount to Pay"
               buttonText={isBalanceInsufficient ? 'Insufficient Balance' : 'Pay Electricity Bill'}
-              onConfirm={handlePurchase}
+              onConfirm={() => setShowCheckoutModal(true)}
               isBusy={busy}
               disabled={!canSubmit}
               errorMessage={errorMessage}
@@ -490,6 +492,36 @@ export default function ElectricityPage() {
 
         </div>
       </div>
+
+      <MobileStickyActionBar
+        visible={Boolean(cleanMeter || parsedAmount > 0)}
+        label={`${activeDiscoObj.abb} • ${meterType.toUpperCase()}${cleanMeter ? ` • ${cleanMeter}` : ''}`}
+        amount={parsedAmount > 0 ? parsedAmount : 0}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        canSubmit={canSubmit}
+        busy={busy}
+        buttonText="Pay Bill"
+        disabledText="Complete Details"
+        onAction={() => setShowCheckoutModal(true)}
+      />
+
+      <CheckoutPinModal
+        open={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+        eyebrow="Confirm Electricity Payment"
+        title={`${activeDiscoObj.name} (${meterType.toUpperCase()})`}
+        items={[
+          { label: 'Meter Number', value: cleanMeter || '—' },
+          ...(verifiedCustomer?.name ? [{ label: 'Customer', value: verifiedCustomer.name }] : []),
+          { label: 'Phone', value: cleanPhone || '—' },
+        ]}
+        total={parsedAmount > 0 ? parsedAmount : 0}
+        walletBalance={walletBalance}
+        isBalanceInsufficient={isBalanceInsufficient}
+        busy={busy}
+        onVerifiedPurchase={handlePurchase}
+      />
 
       {/* Modern Transaction Receipt Modal */}
       <TransactionReceiptModal
