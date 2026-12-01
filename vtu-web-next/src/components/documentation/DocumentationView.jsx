@@ -330,7 +330,7 @@ export default function DocumentationView() {
         </aside>
 
         {/* ── Main Content Area ── */}
-        <main className="space-y-16 min-w-0">
+        <main className="min-w-0 space-y-10">
           {/* ━━━ HERO SECTION ━━━ */}
           <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-6 text-primary-foreground shadow-lg shadow-primary/20 sm:p-8">
             <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
@@ -370,36 +370,43 @@ export default function DocumentationView() {
             </div>
           </section>
 
-          {/* ━━━ SECTION 1: COMPLETE INTEGRATION PROCESS (DEVELOPERS & RESELLERS) ━━━ */}
-          <section id="quick-setup" className="scroll-mt-24 space-y-6">
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
-              <div className="flex items-center gap-2.5 text-primary font-bold text-sm uppercase tracking-wider mb-2">
-                <Code2 className="h-4 w-4" /> Step-by-Step Integration Process
+          {/* ━━━ SECTION 1: COMPLETE INTEGRATION PROCESS ━━━ */}
+          <section id="quick-setup" className="scroll-mt-24">
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+                    <Code2 className="h-4 w-4" /> Quick Start
+                  </div>
+                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                    Integrate {brand.name} API in 5 Steps
+                  </h2>
+                </div>
+                <Link
+                  href="/developer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90"
+                >
+                  Open Developer Portal <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
-                How to Integrate {brand.name} API in 5 Minutes
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-6 max-w-3xl">
-                Whether you are connecting a custom Node.js / PHP / Python backend or a ready-made VTU portal, follow these 5 steps from signup to live production vending:
-              </p>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div className="grid gap-3 md:grid-cols-2">
                 {[
                   {
                     step: '1',
                     title: 'Activate Developer Access',
                     body: (
                       <>
-                        Sign up or <Link href="/login" className="text-primary underline">log in</Link>, open the <Link href="/developer" className="text-primary underline font-semibold">Developer / API</Link> page, and click <strong>Request / Activate API Access</strong>.
+                        Sign in and open <Link href="/developer" className="font-semibold text-primary hover:underline">Developer API</Link> to request or activate API access.
                       </>
                     ),
                   },
                   {
                     step: '2',
-                    title: 'Generate Live & Test Keys',
+                    title: 'Generate Live & Sandbox Keys',
                     body: (
                       <>
-                        Click <strong>Generate API Keys</strong> and copy your Live Secret (<code className="text-foreground font-mono text-[10px]">mele_live_...</code>) and Sandbox Test Secret (<code className="text-sky-300 font-mono text-[10px]">mele_test_...</code>) immediately.
+                        Click <strong>Generate API Keys</strong> and save your <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_live_...</code> and <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_test_...</code> keys.
                       </>
                     ),
                   },
@@ -408,35 +415,41 @@ export default function DocumentationView() {
                     title: 'Test Free in Sandbox',
                     body: (
                       <>
-                        Use your <code className="text-sky-300 font-mono text-[10px]">mele_test_...</code> key with a virtual <strong>₦1,000,000</strong> balance — no live wallet funding required to test delivery & failure flows.
+                        Use <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_test_...</code> with a virtual <strong>₦1,000,000</strong> balance — no live funding needed.
                       </>
                     ),
                   },
                   {
                     step: '4',
-                    title: 'Set Webhook & Sync Plans',
+                    title: 'Configure Webhook & Plan IDs',
                     body: (
                       <>
-                        Add your HTTPS Webhook URL on <Link href="/developer" className="text-primary underline">/developer</Link> to receive instant callbacks, and fetch live plan IDs from <code className="text-foreground font-mono text-[10px]">GET /data/plans</code>.
+                        Set your HTTPS Webhook URL on <Link href="/developer" className="font-semibold text-primary hover:underline">/developer</Link> and sync plan IDs from <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">GET /data/plans</code>.
                       </>
                     ),
                   },
                   {
                     step: '5',
                     title: 'Fund Wallet & Go Live',
+                    span: true,
                     body: (
                       <>
-                        Fund your {brand.name} wallet via your dedicated virtual account, swap to <code className="text-emerald-300 font-mono text-[10px]">mele_live_...</code>, and start vending!
+                        Fund your {brand.name} wallet via your virtual account, switch your Authorization header to <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_live_...</code>, and start vending.
                       </>
                     ),
                   },
                 ].map((item) => (
-                  <div key={item.step} className="rounded-2xl border border-border bg-secondary/60 p-4 space-y-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white font-extrabold text-xs">
+                  <div
+                    key={item.step}
+                    className={`flex items-start gap-3.5 rounded-2xl border border-border bg-background p-4 ${item.span ? 'md:col-span-2' : ''}`}
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-extrabold text-primary-foreground">
                       {item.step}
                     </div>
-                    <h3 className="font-bold text-xs text-foreground">{item.title}</h3>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">{item.body}</p>
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
+                      <p className="text-xs leading-relaxed text-muted-foreground">{item.body}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -445,22 +458,32 @@ export default function DocumentationView() {
 
           {/* ━━━ BASE URLS ━━━ */}
           <section id="base-urls" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-              <ExternalLink className="h-5 w-5 text-primary" /> Base URLs & Environments
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Both <strong>Live</strong> and <strong>Sandbox Test</strong> requests use the same Base URL — the environment is automatically determined by your API key prefix (<code className="text-emerald-400 font-mono">mele_live_...</code> vs <code className="text-sky-400 font-mono">mele_test_...</code>).
-            </p>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-emerald-500/25 bg-card p-4 space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Production (Live Vending)</div>
-                <div className="font-mono text-xs text-foreground break-all">{apiBase}/developer</div>
-                <div className="text-[11px] text-muted-foreground">Key prefix: <code className="text-emerald-300 font-mono">mele_live_...</code> (Debits real wallet)</div>
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                <ExternalLink className="h-5 w-5 text-primary" /> Base URLs &amp; Environments
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                Both Live and Sandbox use the same Base URL — your API key prefix selects the environment automatically.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2 rounded-2xl border border-emerald-500/30 bg-card p-4 shadow-sm">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Production (Live Vending)
+                </div>
+                <div className="break-all font-mono text-xs font-semibold text-foreground">{apiBase}/developer</div>
+                <div className="text-xs text-muted-foreground">
+                  Key prefix: <code className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">mele_live_...</code> (Debits real wallet)
+                </div>
               </div>
-              <div className="rounded-2xl border border-sky-500/25 bg-card p-4 space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">Sandbox (Free Testing)</div>
-                <div className="font-mono text-xs text-foreground break-all">{apiBase}/developer</div>
-                <div className="text-[11px] text-muted-foreground">Key prefix: <code className="text-sky-300 font-mono">mele_test_...</code> (₦1,000,000 virtual wallet)</div>
+              <div className="space-y-2 rounded-2xl border border-sky-500/30 bg-card p-4 shadow-sm">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                  Sandbox (Free Testing)
+                </div>
+                <div className="break-all font-mono text-xs font-semibold text-foreground">{apiBase}/developer</div>
+                <div className="text-xs text-muted-foreground">
+                  Key prefix: <code className="rounded bg-sky-500/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">mele_test_...</code> (₦1,000,000 virtual wallet)
+                </div>
               </div>
             </div>
           </section>
