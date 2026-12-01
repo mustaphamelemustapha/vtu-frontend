@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, RefreshCw, Wallet, Plus, AlertTriangle, ShieldCheck, Loader2, Wifi, Check, Search } from 'lucide-react';
+import { ArrowRight, RefreshCw, Wallet, Plus, AlertTriangle, ShieldCheck, Loader2, Wifi, Check, Search, Lock, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -139,6 +139,11 @@ export default function BuyDataPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [receipt, setReceipt] = useState(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [verifyingPin, setVerifyingPin] = useState(false);
+  const [pinNotSet, setPinNotSet] = useState(false);
 
   const loadWallet = useCallback(async () => {
     try {
@@ -292,6 +297,50 @@ export default function BuyDataPage() {
     }
   };
 
+  const openCheckoutModal = useCallback(() => {
+    setPin('');
+    setPinError('');
+    setPinNotSet(false);
+    setErrorMessage('');
+    setShowCheckoutModal(true);
+  }, []);
+
+  const verifyPinAndPurchase = async (event) => {
+    if (event) event.preventDefault();
+    if (!selected || !normalizedPhone || phoneError || busy || verifyingPin) return;
+    if (isBalanceInsufficient) {
+      setPinError(`Insufficient balance (₦${formatMoney(walletBalance)} available).`);
+      return;
+    }
+    const cleanPin = pin.replace(/\D/g, '').slice(0, 4);
+    if (cleanPin.length !== 4) {
+      setPinError('Enter your 4-digit transaction PIN.');
+      return;
+    }
+    setVerifyingPin(true);
+    setPinError('');
+    setPinNotSet(false);
+    try {
+      await apiFetch('/security/pin/verify', {
+        method: 'POST',
+        body: JSON.stringify({ pin: cleanPin }),
+      });
+      setShowCheckoutModal(false);
+      setPin('');
+      await purchase();
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (err?.status === 404 || msg.toLowerCase().includes('not set')) {
+        setPinNotSet(true);
+        setPinError('Transaction PIN is not set yet. Set your 4-digit PIN in Security first.');
+      } else {
+        setPinError(msg || 'Incorrect PIN, try again.');
+      }
+    } finally {
+      setVerifyingPin(false);
+    }
+  };
+
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
       <div className="space-y-5 pb-36 md:pb-8">
@@ -376,8 +425,12 @@ export default function BuyDataPage() {
                   placeholder="090 0000 0000"
                   value={phone}
                   onChange={(e) => {
-                    setPhone(e.target.value);
+                    const nextPhone = e.target.value;
+                    setPhone(nextPhone);
                     if (errorMessage) setErrorMessage('');
+                    if (selected && isValidNigerianPhone(nextPhone)) {
+                      openCheckoutModal();
+                    }
                   }}
                   disabled={busy}
                   className="h-13 rounded-2xl border-border bg-card px-4 font-mono text-lg font-bold tracking-wider text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-primary/20"
@@ -392,7 +445,13 @@ export default function BuyDataPage() {
                     <button
                       key={entry}
                       type="button"
-                      onClick={() => setPhone(entry)}
+                      onClick={() => {
+                        setPhone(entry);
+                        if (errorMessage) setErrorMessage('');
+                        if (selected && isValidNigerianPhone(entry)) {
+                          openCheckoutModal();
+                        }
+                      }}
                       className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
                     >
                       {entry}
@@ -469,6 +528,9 @@ export default function BuyDataPage() {
                         onClick={() => {
                           setSelected(plan);
                           if (errorMessage) setErrorMessage('');
+                          if (normalizedPhone && !phoneError) {
+                            openCheckoutModal();
+                          }
                         }}
                         className={cn(
                           'group relative flex flex-col overflow-hidden rounded-2xl border text-center transition-all duration-150',
@@ -528,7 +590,7 @@ export default function BuyDataPage() {
                   ? `Insufficient Balance (₦${formatMoney(walletBalance)})`
                   : 'Confirm & Purchase'
               }
-              onConfirm={purchase}
+              onConfirm={openCheckoutModal}
               isBusy={busy}
               disabled={!canSubmit}
               errorMessage={errorMessage}
@@ -566,49 +628,183 @@ export default function BuyDataPage() {
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Bar */}
-      <div
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pt-3 shadow-[0_-18px_40px_rgba(0,0,0,0.35)] backdrop-blur md:hidden"
-        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1rem)' }}
-      >
-        <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-xs text-muted-foreground">
-              {selected ? summaryPlanName : 'Select a plan'}
+      {/* Mobile & Tablet Sticky Action Bar (sits cleanly above the bottom navigation taskbar) */}
+      {selected && (
+        <div
+          className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-[45] border-t border-border bg-card/95 px-4 py-3 shadow-[0_-12px_32px_rgba(0,0,0,0.2)] backdrop-blur-md lg:bottom-0 xl:hidden"
+        >
+          <div className="mx-auto flex max-w-lg items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-xs font-medium text-muted-foreground">
+                {networkLabel(summaryNetwork)} • {summaryPlanName}
+              </div>
+              <div className="mt-0.5 text-lg font-extrabold tracking-tight tabular-nums text-foreground">
+                ₦{formatMoney(summaryPrice || 0)}
+              </div>
             </div>
-            <div className="mt-1 text-lg font-semibold tracking-tight text-foreground">
-              ₦{formatMoney(summaryPrice || 0)}
-            </div>
+            {isBalanceInsufficient ? (
+              <Link
+                href="/wallet"
+                className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-amber-600 px-4 text-xs font-bold text-white shadow-lg shadow-amber-600/25 transition hover:bg-amber-700"
+              >
+                <Wallet className="h-4 w-4" />
+                Fund Wallet
+              </Link>
+            ) : (
+              <Button
+                className="h-11 shrink-0 rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 active:scale-[0.98]"
+                onClick={openCheckoutModal}
+                disabled={!canSubmit}
+              >
+                {busy ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : !normalizedPhone || phoneError ? (
+                  'Enter Phone'
+                ) : (
+                  <>
+                    Buy Data
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            )}
           </div>
-          {isBalanceInsufficient ? (
-            <Link
-              href="/wallet"
-              className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 text-xs font-bold text-white shadow-lg shadow-amber-600/25 hover:bg-amber-700 transition"
-            >
-              <Wallet className="h-4 w-4" />
-              Fund (₦{formatMoney(summaryPrice - walletBalance)} Needed)
-            </Link>
-          ) : (
-            <Button
-              className="h-12 shrink-0 rounded-xl bg-primary px-5 text-primary-foreground shadow-[0_12px_24px_rgba(249,115,22,0.18)] transition hover:bg-primary/90 active:scale-[0.98]"
-              onClick={purchase}
-              disabled={!canSubmit}
-            >
-              {busy ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>
-                  Buy Data
-                  <ArrowRight className="h-4 w-4 ml-1" />
-                </>
-              )}
-            </Button>
-          )}
         </div>
-      </div>
+      )}
+
+      {/* Order Confirmation & 4-Digit PIN Modal */}
+      <AnimatePresence>
+        {showCheckoutModal && selected && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            onClick={() => !verifyingPin && !busy && setShowCheckoutModal(false)}
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-t-3xl border border-border bg-card p-6 shadow-2xl sm:rounded-3xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                    Confirm Data Purchase
+                  </div>
+                  <h3 className="mt-1 text-lg font-extrabold text-foreground">
+                    {networkLabel(summaryNetwork)} • {summaryPlanName}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCheckoutModal(false)}
+                  disabled={verifyingPin || busy}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-muted-foreground transition hover:text-foreground"
+                  aria-label="Close checkout"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-2.5 rounded-2xl border border-border bg-secondary/40 p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Recipient</span>
+                  <span className="font-mono font-bold text-foreground">{normalizedPhone}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Wallet Balance</span>
+                  <span className="font-semibold tabular-nums text-foreground">₦{formatMoney(walletBalance)}</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-dashed border-border pt-2.5">
+                  <span className="font-semibold text-muted-foreground">Total Cost</span>
+                  <span className="text-2xl font-extrabold tabular-nums text-primary">₦{formatMoney(summaryPrice || 0)}</span>
+                </div>
+              </div>
+
+              {isBalanceInsufficient ? (
+                <div className="mt-4 space-y-3">
+                  <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Insufficient balance. You need ₦{formatMoney(summaryPrice - walletBalance)} more to complete this purchase.
+                  </p>
+                  <Link
+                    href="/wallet"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-600 text-sm font-bold text-white shadow-md hover:bg-amber-700"
+                  >
+                    <Wallet className="h-4 w-4" />
+                    Fund Wallet
+                  </Link>
+                </div>
+              ) : (
+                <form onSubmit={verifyPinAndPurchase} className="mt-4 space-y-4">
+                  <div className="space-y-2">
+                    <label htmlFor="checkout-pin" className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Lock className="h-3.5 w-3.5 text-primary" />
+                        Enter 4-Digit PIN
+                      </span>
+                      <Link href="/reset-pin" className="text-[11px] font-semibold text-primary hover:underline">
+                        Forgot PIN?
+                      </Link>
+                    </label>
+                    <Input
+                      id="checkout-pin"
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      maxLength={4}
+                      placeholder="••••"
+                      value={pin}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+                        setPin(digits);
+                        if (pinError) setPinError('');
+                      }}
+                      disabled={verifyingPin || busy}
+                      className="h-13 rounded-2xl border-border bg-background text-center font-mono text-2xl font-extrabold tracking-[0.6em] focus-visible:border-primary focus-visible:ring-primary/30"
+                    />
+                  </div>
+
+                  {pinError && (
+                    <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
+                      <div>{pinError}</div>
+                      {pinNotSet && (
+                        <Link href="/reset-pin" className="mt-1 inline-block font-bold underline">
+                          Set Transaction PIN →
+                        </Link>
+                      )}
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={pin.length !== 4 || verifyingPin || busy}
+                    className="h-12 w-full rounded-2xl bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 active:scale-[0.98]"
+                  >
+                    {verifyingPin || busy ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {verifyingPin ? 'Verifying PIN...' : 'Processing...'}
+                      </>
+                    ) : (
+                      <>
+                        Confirm & Pay ₦{formatMoney(summaryPrice || 0)}
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </>
+                    )}
+                  </Button>
+                </form>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Processing / Ongoing Transaction Loading Overlay */}
       <AnimatePresence>
