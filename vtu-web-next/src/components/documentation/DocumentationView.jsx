@@ -406,7 +406,7 @@ export default function DocumentationView() {
                     title: 'Generate Live & Sandbox Keys',
                     body: (
                       <>
-                        Click <strong>Generate API Keys</strong> and save your <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_live_...</code> and <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_test_...</code> keys.
+                        Click <strong>Generate API Keys</strong> and save your <strong>Live Secret Key</strong> and <strong>Sandbox Test Key</strong> immediately.
                       </>
                     ),
                   },
@@ -415,7 +415,7 @@ export default function DocumentationView() {
                     title: 'Test Free in Sandbox',
                     body: (
                       <>
-                        Use <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_test_...</code> with a virtual <strong>₦1,000,000</strong> balance — no live funding needed.
+                        Use your <strong>Test Secret Key</strong> with a virtual <strong>₦1,000,000</strong> balance — no live funding needed.
                       </>
                     ),
                   },
@@ -434,7 +434,7 @@ export default function DocumentationView() {
                     span: true,
                     body: (
                       <>
-                        Fund your {brand.name} wallet via your virtual account, switch your Authorization header to <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">mele_live_...</code>, and start vending.
+                        Fund your {brand.name} wallet via your virtual account, switch your Authorization header to your <strong>Live Secret Key</strong>, and start vending.
                       </>
                     ),
                   },
@@ -463,7 +463,7 @@ export default function DocumentationView() {
                 <ExternalLink className="h-5 w-5 text-primary" /> Base URLs &amp; Environments
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Both Live and Sandbox use the same Base URL — your API key prefix selects the environment automatically.
+                Both Live and Sandbox use the same Base URL — the environment is selected automatically by whether you pass your Live Key or Sandbox Test Key.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -473,7 +473,7 @@ export default function DocumentationView() {
                 </div>
                 <div className="break-all font-mono text-xs font-semibold text-foreground">{apiBase}/developer</div>
                 <div className="text-xs text-muted-foreground">
-                  Key prefix: <code className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">mele_live_...</code> (Debits real wallet)
+                  Auth: <strong className="text-emerald-600 dark:text-emerald-400">Live Secret Key</strong> (Debits real wallet)
                 </div>
               </div>
               <div className="space-y-2 rounded-2xl border border-sky-500/30 bg-card p-4 shadow-sm">
@@ -482,7 +482,7 @@ export default function DocumentationView() {
                 </div>
                 <div className="break-all font-mono text-xs font-semibold text-foreground">{apiBase}/developer</div>
                 <div className="text-xs text-muted-foreground">
-                  Key prefix: <code className="rounded bg-sky-500/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">mele_test_...</code> (₦1,000,000 virtual wallet)
+                  Auth: <strong className="text-sky-600 dark:text-sky-400">Test Secret Key</strong> (₦1,000,000 virtual wallet)
                 </div>
               </div>
             </div>
@@ -1223,7 +1223,7 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
               <div className="rounded-2xl border border-sky-500/25 bg-card p-4 space-y-1.5">
                 <div className="font-bold text-sky-400">1. Use Test Secret Key</div>
                 <p className="text-muted-foreground leading-relaxed">
-                  Replace <code className="text-foreground font-mono">mele_live_</code> with <code className="text-sky-300 font-mono">mele_test_</code> (or use the Test Key shown on <Link href="/developer" className="text-primary underline">/developer</Link>).
+                  Use your <strong>Test Secret Key</strong> (shown under Sandbox Keys on <Link href="/developer" className="text-primary underline">/developer</Link>) instead of your Live Secret Key.
                 </p>
               </div>
               <div className="rounded-2xl border border-emerald-500/25 bg-card p-4 space-y-1.5">
@@ -1303,7 +1303,7 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
                 },
                 {
                   q: 'Can I test without spending real money?',
-                  a: 'Yes! Use your Test Secret Key (prefixed with mele_test_..., or mele_test_pub_... for public key). Test mode provides a simulated ₦1,000,000 sandbox wallet without charging real funds.',
+                  a: 'Yes! Use your Test Secret Key from the Sandbox section of your Developer Portal. Test mode provides a simulated ₦1,000,000 sandbox wallet without charging real funds.',
                 },
                 {
                   q: 'Which WordPress / VTU plugins are compatible?',

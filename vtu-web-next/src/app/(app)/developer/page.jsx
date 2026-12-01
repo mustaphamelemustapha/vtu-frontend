@@ -255,14 +255,14 @@ export default function DeveloperPage() {
                       <div className="space-y-2 p-4 bg-amber-500/10 border border-amber-500/25 rounded-lg">
                         <label className="text-sm font-medium leading-none text-amber-600 dark:text-amber-400">LIVE API Secret Key</label>
                         <div className="flex flex-col sm:flex-row gap-2">
-                          <Input readOnly value="mele_live_************************" className="font-mono text-sm bg-background text-muted-foreground" />
+                          <Input readOnly value="live_secret_************************" className="font-mono text-sm bg-background text-muted-foreground" />
                           <Button variant="default" onClick={generateKeys} disabled={actionLoading} className="shrink-0">
                             <RefreshCw className="w-4 h-4 mr-2" />
                             {actionLoading ? 'Generating...' : 'Generate New Live Key'}
                           </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          For security, secret keys are hidden after initial setup. Haven&apos;t copied your <code className="font-mono">mele_live_...</code> secret key yet? Click <strong>Generate New Live Key</strong> to display a fresh one right here.
+                          For security, secret keys are hidden after initial setup. Haven&apos;t copied your live secret key yet? Click <strong>Generate New Live Key</strong> to display a fresh one right here.
                         </p>
                       </div>
                     )}
@@ -321,7 +321,7 @@ export default function DeveloperPage() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium leading-none text-muted-foreground">Test Secret Key</label>
                       <div className="flex gap-2">
-                        <Input readOnly value="mele_test_************************" className="font-mono text-sm bg-secondary text-muted-foreground" />
+                        <Input readOnly value="test_secret_************************" className="font-mono text-sm bg-secondary text-muted-foreground" />
                       </div>
                       <p className="text-xs text-muted-foreground">
                         Secret keys are hidden for security. Click "Regenerate Keys" above if you need a fresh key pair.
@@ -344,7 +344,7 @@ export default function DeveloperPage() {
                   <Input 
                     value={webhookUrl} 
                     onChange={(e) => setWebhookUrl(e.target.value)} 
-                    placeholder="https://your-domain.com/webhook/mele" 
+                    placeholder="https://your-domain.com/webhook/vtu" 
                     className="h-11 rounded-2xl font-mono text-sm"
                   />
                   <Button onClick={saveWebhook} disabled={actionLoading} className="h-11 rounded-2xl px-5 sm:shrink-0">Save</Button>
