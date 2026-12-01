@@ -128,13 +128,13 @@ export default function HistoryPage() {
             </button>
           </div>
 
-          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-black/15 p-2 backdrop-blur-sm">
+          <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-black/15 p-2 backdrop-blur-sm sm:grid-cols-3">
             {[
               { label: 'Successful', value: String(summary.success) },
               { label: 'Pending', value: String(summary.pending) },
-              { label: 'Total Volume', value: `₦${formatMoney(summary.total)}` },
+              { label: 'Total Volume', value: `₦${formatMoney(summary.total)}`, span: true },
             ].map((item) => (
-              <div key={item.label} className="rounded-xl bg-white/10 px-3 py-2 text-center">
+              <div key={item.label} className={cn('rounded-xl bg-white/10 px-3 py-2 text-center', item.span && 'col-span-2 sm:col-span-1')}>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/75">{item.label}</div>
                 <div className="mt-0.5 truncate text-sm font-extrabold tabular-nums sm:text-base">{item.value}</div>
               </div>

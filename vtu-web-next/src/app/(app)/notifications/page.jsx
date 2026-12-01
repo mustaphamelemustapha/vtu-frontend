@@ -4,10 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bell, Megaphone, RefreshCw } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/page-header';
 
 function asArray(value) {
   if (Array.isArray(value)) return value;
@@ -59,73 +57,68 @@ export default function NotificationsPage() {
   const latest = useMemo(() => items.slice(0, 8), [items]);
 
   return (
-    <div className="space-y-6 pb-8">
-      <PageHeader
-        eyebrow="Notifications"
-        title="Platform notifications"
-        description="Important platform updates, broadcast messages, and service announcements in one place."
-        actions={(
-          <Button variant="secondary" onClick={() => load()}>
-            <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-            Refresh
-          </Button>
-        )}
-      />
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="md:col-span-2">
-          <CardContent className="flex items-start gap-4 p-5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-              <Bell className="h-5 w-5" />
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
+      <div className="space-y-5 pb-28 md:pb-8">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                <Bell className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Notifications</h1>
+                <p className="text-xs text-primary-foreground/85">Platform updates, broadcasts &amp; service announcements</p>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">Notification center</div>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Use this section for platform messages instead of mixing notifications into transaction history.
-              </p>
+            <div className="flex items-center gap-2">
+              <div className="rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur-sm">
+                {latest.length} Updates
+              </div>
+              <button
+                type="button"
+                onClick={() => load()}
+                aria-label="Refresh notifications"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+              >
+                <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+              </button>
             </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-5">
-            <div className="axis-label">Visible updates</div>
-            <div className="mt-2 text-3xl font-semibold tracking-tight text-foreground">{latest.length}</div>
-            <div className="mt-2 text-sm text-muted-foreground">Broadcasts and announcements</div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Latest notifications</CardTitle>
-          <CardDescription>Messages shown here come from the backend notification and announcement feeds.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+        <section className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <div>
+            <h2 className="text-base font-extrabold tracking-tight text-foreground">Latest Notifications</h2>
+            <p className="text-xs text-muted-foreground">Broadcasts and announcements from the platform</p>
+          </div>
           {loading ? <div className="text-sm text-muted-foreground">Loading notifications...</div> : null}
           {latest.length === 0 && !loading ? (
-            <div className="rounded-3xl border border-dashed border-border bg-secondary p-6 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-border bg-secondary/30 p-6 text-center text-sm text-muted-foreground">
               No notifications yet. New platform updates will appear here.
             </div>
           ) : null}
-          {latest.map((item) => (
-            <div key={item.id} className="rounded-3xl border border-border bg-secondary p-4 sm:p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-card text-primary ring-1 ring-border">
-                    <Megaphone className="h-4 w-4" />
+          <div className="space-y-3">
+            {latest.map((item) => (
+              <div key={item.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <Megaphone className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-foreground">{item.title}</div>
+                      <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.message}</div>
+                      {item.created_at ? <div className="mt-2 text-xs text-muted-foreground">{formatDateTime(item.created_at)}</div> : null}
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">{item.title}</div>
-                    <div className="mt-1 text-sm leading-6 text-muted-foreground">{item.message}</div>
-                    {item.created_at ? <div className="mt-2 text-xs text-muted-foreground">{formatDateTime(item.created_at)}</div> : null}
-                  </div>
+                  <Badge tone="neutral" className="w-fit shrink-0 capitalize">{String(item.status).replace(/_/g, ' ')}</Badge>
                 </div>
-                <Badge tone="neutral" className="w-fit capitalize">{String(item.status).replace(/_/g, ' ')}</Badge>
               </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

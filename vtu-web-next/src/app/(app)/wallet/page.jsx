@@ -202,7 +202,7 @@ export default function WalletPage() {
 
                   <div className="mt-4">
                     <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Account Number</div>
-                    <div className="mt-1 select-all font-mono text-3xl font-black tracking-[0.12em] text-foreground">
+                    <div className="mt-1 select-all break-all font-mono text-2xl font-black tracking-[0.08em] text-foreground sm:text-3xl sm:tracking-[0.12em]">
                       {formattedAccNum}
                     </div>
                   </div>

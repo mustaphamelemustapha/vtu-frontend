@@ -214,7 +214,7 @@ export default function AirtimePage() {
               </div>
 
               {/* Network Selector Pills inside Banner */}
-              <div className="relative z-10 mt-4 grid grid-cols-4 gap-2 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm">
+              <div className="relative z-10 mt-4 grid grid-cols-4 gap-1.5 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm sm:gap-2">
                 {networks.map((item) => {
                   const isActive = network === item;
                   const label = item === '9mobile' ? '9mobile' : item.toUpperCase();
@@ -227,7 +227,7 @@ export default function AirtimePage() {
                         if (message) setMessage('');
                       }}
                       className={cn(
-                        'flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition',
+                        'flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-bold transition sm:flex-row sm:gap-2 sm:px-2 sm:text-xs',
                         isActive
                           ? 'bg-white text-slate-950 shadow-sm'
                           : 'text-primary-foreground/90 hover:bg-white/15'

@@ -278,7 +278,7 @@ export default function AgentPage() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'rounded-xl px-3 py-2 text-xs font-bold transition',
+                    'rounded-xl px-1.5 py-2 text-[11px] font-bold transition sm:px-3 sm:text-xs',
                     isActive
                       ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-primary-foreground/90 hover:bg-white/15'

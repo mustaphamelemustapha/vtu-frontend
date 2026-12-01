@@ -268,7 +268,7 @@ export default function DeveloperPage() {
                     )}
                   </div>
 
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     <Button variant="secondary" onClick={generateKeys} disabled={actionLoading}>
                       <RefreshCw className="w-4 h-4 mr-2" />
                       Regenerate Keys
@@ -340,14 +340,14 @@ export default function DeveloperPage() {
             <CardContent className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium leading-none text-foreground">Webhook URL</label>
-                <div className="flex gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row">
                   <Input 
                     value={webhookUrl} 
                     onChange={(e) => setWebhookUrl(e.target.value)} 
                     placeholder="https://your-domain.com/webhook/mele" 
                     className="h-11 rounded-2xl font-mono text-sm"
                   />
-                  <Button onClick={saveWebhook} disabled={actionLoading} className="h-11 rounded-2xl px-5">Save</Button>
+                  <Button onClick={saveWebhook} disabled={actionLoading} className="h-11 rounded-2xl px-5 sm:shrink-0">Save</Button>
                 </div>
                 {webhookMessage ? (
                   <p className="text-xs font-semibold text-primary">{webhookMessage}</p>
