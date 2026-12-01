@@ -165,9 +165,9 @@ export default function ProfilePage() {
         </section>
 
         {/* 2. Main Responsive Grid */}
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Account Details */}
-          <form onSubmit={saveDetails} className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <form onSubmit={saveDetails} className="min-w-0 space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <User className="h-4 w-4" />
@@ -229,7 +229,7 @@ export default function ProfilePage() {
           </form>
 
           {/* Security & Transaction PIN */}
-          <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <div className="min-w-0 space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -294,8 +294,8 @@ export default function ProfilePage() {
         </div>
 
         {/* 3. Referral Quick-Share & Workspace Shortcuts */}
-        <div className="grid gap-5 lg:grid-cols-3">
-          <section className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <section className="min-w-0 space-y-3 rounded-3xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold tracking-tight text-foreground">Referral Code &amp; Link</h2>

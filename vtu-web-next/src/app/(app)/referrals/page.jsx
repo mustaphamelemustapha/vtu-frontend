@@ -296,8 +296,8 @@ export default function ReferralsPage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
-        <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="min-w-0 space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-foreground">Referral History</h2>
             <p className="text-xs text-muted-foreground">Qualification and reward status for invited users.</p>
@@ -337,7 +337,7 @@ export default function ReferralsPage() {
           </div>
         </section>
 
-        <section className="h-fit space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+        <section className="h-fit min-w-0 space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-foreground">Share Your Code</h2>
             <p className="text-xs text-muted-foreground">Invite new users and earn after their first deposit.</p>

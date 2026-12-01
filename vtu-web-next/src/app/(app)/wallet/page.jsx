@@ -113,9 +113,9 @@ export default function WalletPage() {
         </section>
 
         {/* 2. Main Grid: Funding Accounts + Ledger */}
-        <div className="grid gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
           {/* Instant Funding Accounts */}
-          <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm h-fit">
+          <section className="h-fit min-w-0 space-y-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold tracking-tight text-foreground">Instant Funding Accounts</h2>
@@ -277,7 +277,7 @@ export default function WalletPage() {
           </section>
 
           {/* Wallet Ledger */}
-          <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <section className="min-w-0 space-y-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-extrabold tracking-tight text-foreground">Wallet Ledger</h2>
@@ -317,10 +317,10 @@ export default function WalletPage() {
                   return (
                     <div
                       key={item.id || item.reference}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-background p-4 transition hover:border-primary/30"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-border bg-background p-3.5 transition hover:border-primary/30 sm:p-4"
                     >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-foreground">
+                      <div className="min-w-0 flex-1">
+                        <div className="break-words text-sm font-bold text-foreground line-clamp-2">
                           {item.description || item.reference || 'Wallet entry'}
                         </div>
                         <div className="mt-1 text-[11px] text-muted-foreground">{formatDateTime(item.created_at)}</div>

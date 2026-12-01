@@ -364,7 +364,7 @@ export function AppShell({ children }) {
         </div>
       </aside>
 
-      <main className="min-w-0 bg-background lg:pl-[268px]">
+      <main className="min-w-0 overflow-x-hidden bg-background lg:pl-[268px]">
         <header
           className="sticky top-0 z-30 border-b border-border bg-background/92 backdrop-blur-xl"
         >
