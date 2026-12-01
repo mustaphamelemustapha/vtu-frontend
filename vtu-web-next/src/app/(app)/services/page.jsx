@@ -7,6 +7,7 @@ import {
   CircleDollarSign,
   Clock3,
   GraduationCap,
+  LayoutGrid,
   Smartphone,
   Tv2,
   Wifi,
@@ -14,7 +15,6 @@ import {
   Gift,
   ChevronRight
 } from 'lucide-react';
-import { PageHeader } from '@/components/page-header';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -108,12 +108,20 @@ const itemVariants = {
 
 export default function ServicesPage() {
   return (
-    <div className="space-y-8 pb-10">
-      <PageHeader
-        eyebrow="Services"
-        title="Our Services"
-        description="Select a service below to get started. Fast, seamless, and secure transactions."
-      />
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
+      <div className="space-y-6 pb-28 md:pb-8">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+              <LayoutGrid className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">All Services</h1>
+              <p className="text-xs text-primary-foreground/85">Fast, seamless, and secure VTU &amp; bill payments</p>
+            </div>
+          </div>
+        </section>
 
       <motion.div 
         variants={containerVariants}
@@ -125,7 +133,7 @@ export default function ServicesPage() {
           const Icon = service.icon;
           return (
             <motion.div key={service.title} variants={itemVariants}>
-              <Link href={service.href} className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-3xl">
+              <Link href={service.href} className="block h-full rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Card className={cn(
                   "group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-card/40 backdrop-blur-xl p-6 transition-all duration-300",
                   "hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] hover:-translate-y-1",
@@ -184,6 +192,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </motion.div>
+      </div>
     </div>
   );
 }
