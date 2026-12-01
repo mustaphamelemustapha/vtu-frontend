@@ -171,15 +171,15 @@ export default function DocumentationView() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-accent font-extrabold text-white text-base shadow-lg shadow-primary/20">
-                {brand.name.charAt(0)}
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-sm">
+                <img src={brand.icon} alt={brand.name} className="h-full w-full rounded-xl object-contain" />
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold tracking-tight text-foreground text-base leading-none">
                   {brand.name}
                 </span>
                 <span className="text-[10px] font-bold tracking-widest uppercase text-primary mt-0.5">
-                  API Docs & Reseller Hub
+                  API Docs &amp; Reseller Hub
                 </span>
               </div>
             </Link>
@@ -431,7 +431,7 @@ export default function DocumentationView() {
                     ),
                   },
                 ].map((item) => (
-                  <div key={item.step} className="rounded-2xl border border-border bg-zinc-950/60 p-4 space-y-2">
+                  <div key={item.step} className="rounded-2xl border border-border bg-secondary/60 p-4 space-y-2">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white font-extrabold text-xs">
                       {item.step}
                     </div>
@@ -484,7 +484,7 @@ export default function DocumentationView() {
                 <button
                   type="button"
                   onClick={copyAllJson}
-                  className="h-9 px-3 rounded-xl border border-border bg-secondary hover:bg-zinc-700 text-foreground text-xs font-bold transition-all flex items-center gap-1.5"
+                  className="h-9 px-3 rounded-xl border border-border bg-secondary hover:bg-secondary text-foreground text-xs font-bold transition-all flex items-center gap-1.5"
                   title="Copy full plan catalog as JSON"
                 >
                   {copiedKey === 'all_json' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Download className="h-3.5 w-3.5" />}
@@ -493,7 +493,7 @@ export default function DocumentationView() {
                 <button
                   type="button"
                   onClick={fetchPublicPlans}
-                  className="h-9 w-9 rounded-xl border border-border bg-secondary hover:bg-zinc-700 text-foreground flex items-center justify-center transition-all"
+                  className="h-9 w-9 rounded-xl border border-border bg-secondary hover:bg-secondary text-foreground flex items-center justify-center transition-all"
                   title="Refresh live plan catalog"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${plansLoading ? 'animate-spin text-primary' : ''}`} />
@@ -502,28 +502,37 @@ export default function DocumentationView() {
             </div>
 
             {/* Filter & Search Bar */}
-            <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between shadow-sm">
               {/* Network Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
-                {['ALL', 'MTN', 'AIRTEL', 'GLO', '9MOBILE'].map((net) => (
-                  <button
-                    key={net}
-                    type="button"
-                    onClick={() => setSelectedNetwork(net)}
-                    className={`h-8 px-3 rounded-lg text-xs font-bold transition-all ${
-                      selectedNetwork === net
-                        ? 'bg-primary text-white shadow-sm'
-                        : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary'
-                    }`}
-                  >
-                    {net}
-                  </button>
-                ))}
+                {['ALL', 'MTN', 'AIRTEL', 'GLO', '9MOBILE'].map((net) => {
+                  const netKey = net.toLowerCase();
+                  const isActive = selectedNetwork === net;
+                  return (
+                    <button
+                      key={net}
+                      type="button"
+                      onClick={() => setSelectedNetwork(net)}
+                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-bold transition-all ${
+                        isActive
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'bg-secondary text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {net !== 'ALL' && (
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
+                          <img src={`/brand/networks/${netKey}.png`} alt={net} className="h-full w-full object-contain" />
+                        </span>
+                      )}
+                      {net}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Type Pills & Search */}
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1 border border-border rounded-lg bg-secondary/60 p-0.5">
+                <div className="hidden sm:flex items-center gap-1 border border-border rounded-xl bg-secondary/60 p-0.5">
                   {[
                     { key: 'ALL', label: 'All Types' },
                     { key: 'SME', label: 'SME' },
@@ -533,9 +542,9 @@ export default function DocumentationView() {
                       key={t.key}
                       type="button"
                       onClick={() => setSelectedType(t.key)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
                         selectedType === t.key
-                          ? 'bg-zinc-700 text-foreground'
+                          ? 'bg-card text-foreground shadow-sm'
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -551,14 +560,14 @@ export default function DocumentationView() {
                     placeholder="Search 1GB, 2GB, SME..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-8 w-full rounded-lg border border-border bg-secondary pl-8 pr-3 text-xs text-foreground placeholder-zinc-500 focus:outline-none focus:border-blue-500 font-medium"
+                    className="h-8 w-full rounded-xl border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-medium"
                   />
                 </div>
               </div>
             </div>
 
             {/* Catalog Table */}
-            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xl">
+            <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-border bg-secondary/70 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -571,15 +580,18 @@ export default function DocumentationView() {
                       <th className="py-3 px-4 text-right">Reseller Price</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/60 font-medium">
+                  <tbody className="divide-y divide-border font-medium">
                     {filteredPlans.map((plan) => (
                       <tr key={plan.id} className="hover:bg-secondary/40 transition-colors">
                         <td className="py-3 px-4">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border uppercase tracking-wider ${
+                            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-extrabold border uppercase tracking-wider ${
                               NETWORK_COLORS[plan.network] || 'bg-secondary text-muted-foreground border-border'
                             }`}
                           >
+                            <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
+                              <img src={`/brand/networks/${String(plan.network || 'mtn').toLowerCase()}.png`} alt={plan.network} className="h-full w-full object-contain" />
+                            </span>
                             {plan.network}
                           </span>
                         </td>
@@ -593,13 +605,13 @@ export default function DocumentationView() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="font-mono font-extrabold text-primary bg-primary/10 border border-blue-500/25 px-2.5 py-1 rounded-md text-xs">
+                            <span className="font-mono font-extrabold text-primary bg-primary/10 border border-primary/25 px-2.5 py-1 rounded-md text-xs">
                               {plan.id}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopy(plan.id, `plan_${plan.id}`)}
-                              className="h-7 px-2 rounded-md bg-secondary hover:bg-zinc-700 text-foreground hover:text-foreground transition-colors flex items-center gap-1 text-[11px] font-semibold"
+                              className="h-7 px-2 rounded-md bg-secondary hover:bg-secondary/80 text-foreground transition-colors flex items-center gap-1 text-[11px] font-semibold"
                               title={`Copy Plan ID ${plan.id}`}
                             >
                               {copiedKey === `plan_${plan.id}` ? (
@@ -756,7 +768,7 @@ export default function DocumentationView() {
           {/* ━━━ SECTION 5: PURCHASE DATA ENDPOINT ━━━ */}
           <section id="data-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-primary/10 border border-blue-500/25 text-primary font-mono text-xs font-bold">POST</span>
+              <span className="px-2 py-0.5 rounded bg-primary/10 border border-primary/25 text-primary font-mono text-xs font-bold">POST</span>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">Purchase Data Bundle</h2>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -793,7 +805,7 @@ export default function DocumentationView() {
                       <th className="p-3">Description & Aliases</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/60 font-medium">
+                  <tbody className="divide-y divide-border font-medium">
                     <tr>
                       <td className="p-3 font-mono text-primary">phone</td>
                       <td className="p-3 text-muted-foreground">String</td>
@@ -831,7 +843,7 @@ export default function DocumentationView() {
 
             {/* Code Tabs */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between border-b border-border bg-zinc-950 px-4 py-2">
+              <div className="flex items-center justify-between border-b border-border bg-slate-950 text-slate-100 px-4 py-2">
                 <div className="flex items-center gap-1">
                   {['curl', 'php', 'python', 'javascript'].map((lang) => (
                     <button
@@ -1099,7 +1111,7 @@ console.log(data);`}</pre>
             </div>
 
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-border bg-zinc-950 px-4 py-2">
+              <div className="flex items-center justify-between border-b border-border bg-slate-950 text-slate-100 px-4 py-2">
                 <div className="flex items-center gap-1">
                   {['javascript', 'php', 'python'].map((lang) => (
                     <button
@@ -1220,7 +1232,7 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
                     <th className="p-3">How to Resolve</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-800/60 font-medium">
+                <tbody className="divide-y divide-border font-medium">
                   <tr>
                     <td className="p-3 font-mono font-bold text-emerald-400">200 OK</td>
                     <td className="p-3 text-foreground">Transaction Successful or Processing</td>
