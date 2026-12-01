@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, RefreshCw, Wallet, Plus, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowRight, RefreshCw, Wallet, Plus, AlertTriangle, ShieldCheck, Loader2, Wifi, Check, Search } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -100,11 +100,30 @@ function curatePlans(rows) {
   return curatedGroups;
 }
 
+const NETWORK_BALANCE_CODES = {
+  mtn: '*323*4# OR *323#',
+  airtel: '*323#',
+  glo: '*323#',
+  '9mobile': '*323#',
+};
+
+function getPlanCategory(plan) {
+  const text = `${plan?.plan_name || ''} ${plan?.data_type || ''} ${plan?.validity || ''}`.toLowerCase();
+  if (text.includes('sme')) return 'SME';
+  if (text.includes('corp') || text.includes('cg') || text.includes('c.g')) return 'Corporate';
+  if (text.includes('gift')) return 'Gifting';
+  if (text.includes('week') || text.includes('7 day') || text.includes('7d')) return 'Weekly';
+  if (text.includes('day') || text.includes('daily') || text.includes('1d') || text.includes('2d')) return 'Daily';
+  if (text.includes('month') || text.includes('30')) return 'Monthly';
+  return 'Other';
+}
+
 export default function BuyDataPage() {
   const [plans, setPlans] = useState([]);
   const [wallet, setWallet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeNetwork, setActiveNetwork] = useState('mtn');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [phone, setPhone] = useState('');
   const [planSearch, setPlanSearch] = useState('');
   const [recentPhones, setRecentPhones] = useState([]);
@@ -188,15 +207,26 @@ export default function BuyDataPage() {
     return planGroups.find((group) => group.network === activeNetwork) || null;
   }, [activeNetwork, planGroups]);
 
+  const categoryTabs = useMemo(() => {
+    const list = activeGroup?.plans || [];
+    const cats = new Set();
+    for (const p of list) {
+      const cat = getPlanCategory(p);
+      if (cat !== 'Other') cats.add(cat);
+    }
+    return ['All', ...Array.from(cats)];
+  }, [activeGroup]);
+
   const visiblePlans = useMemo(() => {
     const list = activeGroup?.plans || [];
     const q = planSearch.trim().toLowerCase();
-    if (!q) return list;
     return list.filter((p) => {
+      if (activeCategory !== 'All' && getPlanCategory(p) !== activeCategory) return false;
+      if (!q) return true;
       const text = `${p.data_size || ''} ${p.plan_name || ''} ${p.validity || ''}`.toLowerCase();
       return text.includes(q);
     });
-  }, [activeGroup, planSearch]);
+  }, [activeGroup, activeCategory, planSearch]);
 
   const walletBalance = Number(wallet?.balance ?? 0);
   const summaryNetwork = selected?.network || activeNetwork;
@@ -264,180 +294,222 @@ export default function BuyDataPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-6 pb-28 md:pb-8">
-        {/* Header with Balance & Fund Button */}
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-border/40 pb-5">
-          <div className="space-y-1">
-            <div className="axis-label text-muted-foreground text-xs font-semibold tracking-wider uppercase">Services</div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Buy Data</h1>
-            <p className="max-w-xl text-xs md:text-sm text-muted-foreground">
-              Instant automated data bundles for MTN, Airtel, Glo, and 9mobile.
-            </p>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Live Wallet Balance Pill */}
-            <div className="flex items-center gap-2.5 rounded-2xl border border-border/60 bg-card/60 px-4 py-2.5 shadow-sm backdrop-blur-md">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Wallet className="h-4 w-4" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Available Balance</span>
-                <span className="text-base font-bold text-foreground">₦{formatMoney(walletBalance)}</span>
-              </div>
-              <Link
-                href="/wallet"
-                className="ml-2 inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Fund
-              </Link>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => load()}
-              className="rounded-xl border-border bg-card/50 text-muted-foreground hover:text-foreground"
-            >
-              <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
-              Refresh
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <Card className="relative overflow-hidden border-border/40 bg-card/40 backdrop-blur-2xl shadow-xl">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[6rem] -z-10 pointer-events-none" />
-            <CardContent className="relative z-10 space-y-6 p-5 md:space-y-8 md:p-8">
-              {/* Select Network */}
-              <section className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Select network</div>
-                    <div className="mt-1 text-sm text-muted-foreground">Choose your network to see all active plans.</div>
+      <div className="space-y-5 pb-36 md:pb-8">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-4">
+            {/* 1. Brand Header Banner + Integrated Network Selector */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                    <Wifi className="h-5 w-5" />
                   </div>
-                  <Badge className="border-border bg-secondary text-muted-foreground">Live catalog</Badge>
+                  <div>
+                    <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Data Bundle</h1>
+                    <p className="text-xs text-primary-foreground/85">Buy instant internet data bundles</p>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-                  {NETWORK_TABS.map((tab) => {
-                    const isActive = activeNetwork === tab.key;
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur-sm">
+                    <Wallet className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">₦{formatMoney(walletBalance)}</span>
+                    <Link href="/wallet" className="ml-1 rounded-lg bg-white/25 px-2 py-0.5 text-[11px] hover:bg-white/35">
+                      + Fund
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => load()}
+                    aria-label="Refresh data plans"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                  >
+                    <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Network Selector Pills inside Banner */}
+              <div className="relative z-10 mt-4 grid grid-cols-4 gap-2 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm">
+                {NETWORK_TABS.map((tab) => {
+                  const isActive = activeNetwork === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => {
+                        setActiveNetwork(tab.key);
+                        setActiveCategory('All');
+                        setSelected(null);
+                        if (errorMessage) setErrorMessage('');
+                      }}
+                      className={cn(
+                        'flex items-center justify-center gap-2 rounded-xl py-2 px-2 text-xs font-bold transition',
+                        isActive
+                          ? 'bg-white text-slate-950 shadow-sm'
+                          : 'text-primary-foreground/90 hover:bg-white/15'
+                      )}
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
+                        <Image
+                          src={`/brand/networks/${tab.key}.png`}
+                          alt={tab.label}
+                          width={20}
+                          height={20}
+                          className="h-full w-full object-contain"
+                          unoptimized
+                        />
+                      </span>
+                      <span className="truncate">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 2. Full-width Phone Number Input */}
+            <section className="space-y-2">
+              <div className="relative">
+                <Input
+                  type="tel"
+                  placeholder="090 0000 0000"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
+                  disabled={busy}
+                  className="h-13 rounded-2xl border-border bg-card px-4 font-mono text-lg font-bold tracking-wider text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-primary/20"
+                />
+              </div>
+              {phoneError ? (
+                <p className="px-1 text-xs font-medium text-destructive">{phoneError}</p>
+              ) : null}
+              {recentPhones.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {recentPhones.map((entry) => (
+                    <button
+                      key={entry}
+                      type="button"
+                      onClick={() => setPhone(entry)}
+                      className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
+                    >
+                      {entry}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* 3. Data Balance Check Dial Strip */}
+            <section className="flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-card p-1.5 pr-4 shadow-sm">
+              <div className="shrink-0 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold leading-tight text-primary-foreground">
+                <div>Balance?</div>
+                <div className="text-[10px] font-medium opacity-85">Dial code</div>
+              </div>
+              <div className="font-mono text-xs font-extrabold tracking-wide text-rose-500 sm:text-sm">
+                {NETWORK_BALANCE_CODES[activeNetwork] || '*323#'}
+              </div>
+            </section>
+
+            {/* 4. Category Tabs + Quick Filter */}
+            <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {categoryTabs.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={cn(
+                      'rounded-xl border px-3 py-1.5 text-xs font-bold transition',
+                      activeCategory === cat
+                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                        : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full sm:w-44">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="text"
+                  value={planSearch}
+                  onChange={(e) => setPlanSearch(e.target.value)}
+                  placeholder="Filter 1GB, SME..."
+                  className="h-9 rounded-xl border-border bg-card pl-8 text-xs"
+                />
+              </div>
+            </section>
+
+            {/* 5. Sharp Centered Plan Cards Grid */}
+            <section>
+              {loading ? (
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="h-28 animate-pulse rounded-2xl border border-border bg-secondary/50" />
+                  ))}
+                </div>
+              ) : !visiblePlans.length ? (
+                <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+                  No bundles match your filter for {networkLabel(activeNetwork)}.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  {visiblePlans.map((plan) => {
+                    const isActive = selected?.plan_code === plan.plan_code;
+                    const catLabel = getPlanCategory(plan).toUpperCase();
+                    const validityLabel = String(plan.validity || '30 DAYS').toUpperCase();
                     return (
-                      <NetworkCard
-                        key={tab.key}
-                        networkKey={tab.key}
-                        label={tab.label}
-                        selected={isActive}
+                      <button
+                        key={plan.plan_code}
+                        type="button"
                         onClick={() => {
-                          setActiveNetwork(tab.key);
-                          setSelected(null);
+                          setSelected(plan);
+                          if (errorMessage) setErrorMessage('');
                         }}
-                      />
+                        className={cn(
+                          'group relative flex flex-col overflow-hidden rounded-2xl border text-center transition-all duration-150',
+                          isActive
+                            ? 'border-primary bg-primary/5 ring-2 ring-primary/30 shadow-md'
+                            : 'border-border bg-card hover:border-primary/40 hover:shadow-sm'
+                        )}
+                      >
+                        {isActive && (
+                          <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                        <div className="flex flex-1 flex-col items-center justify-center px-3 py-4">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                            {validityLabel}
+                          </span>
+                          <span className="mt-1 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                            {plan.data_size || plan.plan_name}
+                          </span>
+                          <span className="mt-1 text-sm font-bold tabular-nums text-muted-foreground">
+                            ₦{Number(plan.price || 0).toLocaleString()}
+                          </span>
+                        </div>
+                        <div
+                          className={cn(
+                            'w-full py-1.5 text-[10px] font-bold uppercase tracking-wider',
+                            isActive
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-primary/10 text-primary'
+                          )}
+                        >
+                          {catLabel !== 'OTHER' ? catLabel : networkLabel(activeNetwork)}
+                        </div>
+                      </button>
                     );
                   })}
                 </div>
-              </section>
-
-              {/* Recipient Phone */}
-              <section className="space-y-4">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Recipient phone number</div>
-                  <div className="mt-1 text-sm text-muted-foreground">Enter the 11-digit mobile number to credit.</div>
-                </div>
-                <div className="relative group">
-                  <Input
-                    type="tel"
-                    placeholder="e.g. 08012345678"
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      if (errorMessage) setErrorMessage('');
-                    }}
-                    disabled={busy}
-                    className="h-[52px] md:h-14 bg-background/50 backdrop-blur-sm text-lg font-mono tracking-wider border-border/60 focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all rounded-xl"
-                  />
-                  <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                </div>
-                {phoneError ? (
-                  <p className="text-xs font-medium text-rose-500 dark:text-rose-400">{phoneError}</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">Format: 080... or 234...</p>
-                )}
-                {recentPhones.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {recentPhones.map((entry) => (
-                      <button
-                        key={entry}
-                        type="button"
-                        onClick={() => setPhone(entry)}
-                        className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
-                      >
-                        {entry}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {/* Select Plan */}
-              <section className="space-y-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Select data bundle</div>
-                    <div className="mt-1 text-sm text-muted-foreground">
-                      Pick your preferred data volume and validity.
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="text"
-                      value={planSearch}
-                      onChange={(e) => setPlanSearch(e.target.value)}
-                      placeholder="Filter 1GB, SME..."
-                      className="h-9 w-40 rounded-xl border-border bg-background text-xs sm:w-48"
-                    />
-                    <Badge className="border-border bg-secondary text-muted-foreground shrink-0">
-                      {visiblePlans.length} plan{visiblePlans.length === 1 ? '' : 's'}
-                    </Badge>
-                  </div>
-                </div>
-
-                {loading ? (
-                  <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                    {Array.from({ length: 6 }).map((_, idx) => (
-                      <div key={idx} className="h-28 animate-pulse rounded-[24px] border border-border/60 bg-secondary/50" />
-                    ))}
-                  </div>
-                ) : null}
-
-                {!loading && !visiblePlans.length ? (
-                  <div className="rounded-[22px] border border-dashed border-border bg-secondary px-4 py-10 text-center text-sm text-muted-foreground">
-                    No bundles are enabled for {networkLabel(activeNetwork)} right now.
-                  </div>
-                ) : null}
-
-                {!loading && visiblePlans.length ? (
-                  <div className="grid grid-cols-2 gap-3.5 md:gap-4 lg:grid-cols-3">
-                    {visiblePlans.map((plan) => {
-                      const isActive = selected?.plan_code === plan.plan_code;
-                      return (
-                        <PlanCard
-                          key={plan.plan_code}
-                          plan={plan}
-                          selected={isActive}
-                          onClick={() => {
-                            setSelected(plan);
-                            if (errorMessage) setErrorMessage('');
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </section>
-            </CardContent>
-          </Card>
+              )}
+            </section>
+          </div>
 
           {/* Sticky Summary / Checkout Sidebar */}
           <div className="sticky top-6 h-fit space-y-4">
