@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw, Users, Wallet, Trophy, BarChart3, Gift, Star, Clock } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw, Users, Wallet, BarChart3, Gift, Clock, Check } from 'lucide-react';
 import { apiFetch, getProfile } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 import { redirect } from 'next/navigation';
 
@@ -245,40 +244,58 @@ export default function AgentPage() {
   };
 
   return (
-    <div className="space-y-6 pb-10">
-      <PageHeader
-        eyebrow="Agent"
-        title="Agent Hub"
-        description="Track your performance, claim rewards, and manage your network."
-        actions={
-          <Button variant="secondary" onClick={() => load()} className="border-border bg-card text-muted-foreground hover:bg-secondary">
-            <RefreshCw className={cn('h-4 w-4 mr-2', loading && 'animate-spin')} />
-            Refresh
-          </Button>
-        }
-      />
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
+      <div className="space-y-5 pb-28 md:pb-8">
+        {/* 1. Brand Header Banner + Integrated Tab Switcher */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Agent Hub</h1>
+                <p className="text-xs text-primary-foreground/85">Track performance, claim rewards &amp; manage your network</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => load()}
+              aria-label="Refresh agent hub"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+            >
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+            </button>
+          </div>
 
-      <div className="flex border-b border-border overflow-x-auto hide-scrollbar">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors border-b-2",
-              activeTab === tab.id 
-                ? "border-primary text-primary" 
-                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    'rounded-xl px-3 py-2 text-xs font-bold transition',
+                    isActive
+                      ? 'bg-white text-slate-950 shadow-sm'
+                      : 'text-primary-foreground/90 hover:bg-white/15'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      <div className="pt-2">
-        {activeTab === 'dashboard' && renderDashboard()}
-        {activeTab === 'offers' && renderOffers()}
-        {activeTab === 'referrals' && renderReferrals()}
+        <div>
+          {activeTab === 'dashboard' && renderDashboard()}
+          {activeTab === 'offers' && renderOffers()}
+          {activeTab === 'referrals' && renderReferrals()}
+        </div>
       </div>
     </div>
   );

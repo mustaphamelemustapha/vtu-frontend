@@ -4,16 +4,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Clock, RefreshCw, Search, XCircle } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/page-header';
 
 export default function HistoryPage() {
   const [transactions, setTransactions] = useState([]);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
@@ -27,8 +28,14 @@ export default function HistoryPage() {
 
   const filteredTransactions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return transactions;
     return transactions.filter((tx) => {
+      if (statusFilter !== 'all') {
+        const s = String(tx.status || 'pending').toLowerCase();
+        if (statusFilter === 'success' && !['success', 'delivered', 'completed'].includes(s)) return false;
+        if (statusFilter === 'pending' && !['pending', 'processing'].includes(s)) return false;
+        if (statusFilter === 'failed' && ['success', 'delivered', 'completed', 'pending', 'processing'].includes(s)) return false;
+      }
+      if (!q) return true;
       const meta = tx.meta || {};
       const haystack = [
         tx.reference,
@@ -48,7 +55,7 @@ export default function HistoryPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [transactions, searchQuery]);
+  }, [transactions, searchQuery, statusFilter]);
 
   const paginatedTransactions = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
@@ -97,50 +104,89 @@ export default function HistoryPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-6 pb-28 md:pb-8">
-      <PageHeader
-        eyebrow="History"
-        title="Operations timeline"
-        description="A clean audit trail for wallet funding, data purchases, and service activity."
-        actions={(
-          <Button variant="secondary" onClick={() => load()} className="border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground">
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </Button>
-        )}
-      />
-
-      <div className="grid gap-4 md:grid-cols-3">
-        {[
-          { label: 'Successful', value: String(summary.success) },
-          { label: 'Pending', value: String(summary.pending) },
-          { label: 'Volume', value: `₦${formatMoney(summary.total)}` },
-        ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{item.label}</div>
-            <div className="mt-2 text-3xl font-extrabold tabular-nums text-foreground">{item.value}</div>
+      <div className="space-y-5 pb-28 md:pb-8">
+        {/* 1. Brand Header Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Transaction History</h1>
+                <p className="text-xs text-primary-foreground/85">Audit trail for wallet funding, data, airtime &amp; bills</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => load()}
+              aria-label="Refresh history"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+            >
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+            </button>
           </div>
-        ))}
-      </div>
 
-      <Card className="overflow-hidden border border-border bg-card shadow-sm">
-        <CardHeader className="flex flex-col gap-3 border-b border-border/70 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-black/15 p-2 backdrop-blur-sm">
+            {[
+              { label: 'Successful', value: String(summary.success) },
+              { label: 'Pending', value: String(summary.pending) },
+              { label: 'Total Volume', value: `₦${formatMoney(summary.total)}` },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl bg-white/10 px-3 py-2 text-center">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/75">{item.label}</div>
+                <div className="mt-0.5 truncate text-sm font-extrabold tabular-nums sm:text-base">{item.value}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+      <Card className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <CardHeader className="flex flex-col gap-3 border-b border-border/70 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <CardTitle className="text-lg font-bold tracking-tight">Transactions</CardTitle>
-            <CardDescription>Latest movements from your wallet and service ledger.</CardDescription>
+            <CardTitle className="text-base font-extrabold tracking-tight">Transactions</CardTitle>
+            <CardDescription className="text-xs">Latest movements from your wallet and service ledger.</CardDescription>
           </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search phone, plan, or ref..."
-              className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1">
+              {[
+                { key: 'all', label: 'All' },
+                { key: 'success', label: 'Success' },
+                { key: 'pending', label: 'Pending' },
+                { key: 'failed', label: 'Failed' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(tab.key);
+                    setCurrentPage(1);
+                  }}
+                  className={cn(
+                    'rounded-xl border px-2.5 py-1.5 text-xs font-bold transition',
+                    statusFilter === tab.key
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <div className="relative w-full sm:w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search phone, plan, or ref..."
+                className="h-9 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">

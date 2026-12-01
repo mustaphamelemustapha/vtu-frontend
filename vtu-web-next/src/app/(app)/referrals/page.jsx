@@ -1,14 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Copy, Link2, RefreshCw, Share2, Users } from 'lucide-react';
+import { Check, Copy, Link2, RefreshCw, Share2, Users } from 'lucide-react';
 import { apiFetch, getProfile } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { buildReferralUrl } from '@/lib/site';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
 
 function referralTone(status) {
@@ -123,33 +122,44 @@ export default function ReferralsPage() {
   const maxEarnings = Math.max(...chartData.map((d) => d.earnings), 1000);
 
   return (
-    <div className="space-y-6 pb-10">
-      <PageHeader
-        eyebrow="Growth"
-        title="Referrals"
-        description="Share your referral code, track first-deposit qualification, and monitor earned rewards."
-        actions={
-          <Button variant="secondary" onClick={load} className="border-border bg-card text-muted-foreground hover:bg-secondary">
-            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-            Refresh
-          </Button>
-        }
-      />
+    <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
+      <div className="space-y-5 pb-28 md:pb-8">
+        {/* 1. Brand Header Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Referrals &amp; Rewards</h1>
+                <p className="text-xs text-primary-foreground/85">Invite friends and earn 2% on their first deposit</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={load}
+              aria-label="Refresh referrals"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+            >
+              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+            </button>
+          </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {stats.map((item) => (
-          <Card key={item.label}>
-            <CardContent className="p-5">
-              <div className="axis-label">{item.label}</div>
-              <div className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{item.value}</div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+          <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-black/15 p-2 backdrop-blur-sm sm:grid-cols-4">
+            {stats.map((item) => (
+              <div key={item.label} className="rounded-xl bg-white/10 px-3 py-2 text-center">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/75">{item.label}</div>
+                <div className="mt-0.5 text-sm font-extrabold tabular-nums sm:text-base">{item.value}</div>
+              </div>
+            ))}
+          </div>
+        </section>
 
       {/* Charts & Analytics Panel */}
       {!loading && rows.length > 0 ? (
-        <Card className="overflow-hidden border-border bg-card">
+        <Card className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           <CardHeader className="border-b border-border bg-secondary/10 px-6 py-4">
             <CardTitle className="text-base font-semibold text-foreground">Analytics & Insights</CardTitle>
             <CardDescription className="text-xs">Performance trends and invitation pipeline breakdown.</CardDescription>
@@ -286,87 +296,88 @@ export default function ReferralsPage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Referral history</CardTitle>
-            <CardDescription>Qualification and reward status for invited users.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {!rows.length ? (
-              <div className="rounded-2xl border border-dashed border-border bg-secondary px-4 py-4 text-sm text-muted-foreground">
-                No referrals yet. Share your code to start tracking rewards.
-              </div>
-            ) : null}
+      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+        <section className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <div>
+            <h2 className="text-base font-extrabold tracking-tight text-foreground">Referral History</h2>
+            <p className="text-xs text-muted-foreground">Qualification and reward status for invited users.</p>
+          </div>
+          {!rows.length ? (
+            <div className="rounded-2xl border border-dashed border-border bg-secondary/30 px-4 py-8 text-center text-sm text-muted-foreground">
+              No referrals yet. Share your code to start tracking rewards.
+            </div>
+          ) : null}
 
+          <div className="space-y-3">
             {rows.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-border bg-secondary p-4">
+              <div key={item.id} className="rounded-2xl border border-border bg-background p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-foreground">{item.referred_user_name || 'New user'}</div>
+                    <div className="text-sm font-bold text-foreground">{item.referred_user_name || 'New user'}</div>
                     <div className="text-xs text-muted-foreground">Code used: {item.referral_code_used || '—'}</div>
                   </div>
                   <Badge tone={referralTone(item.status)}>{item.status || 'pending'}</Badge>
                 </div>
                 <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                   <div>
-                    <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">First deposit</div>
-                    <div className="font-medium text-foreground">₦{formatMoney(item.first_deposit_amount || 0)}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">First deposit</div>
+                    <div className="font-semibold tabular-nums text-foreground">₦{formatMoney(item.first_deposit_amount || 0)}</div>
                   </div>
                   <div>
-                    <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Reward</div>
-                    <div className="font-medium text-foreground">₦{formatMoney(item.reward_amount || 0)}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Reward</div>
+                    <div className="font-semibold tabular-nums text-emerald-500">₦{formatMoney(item.reward_amount || 0)}</div>
                   </div>
                   <div>
-                    <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Updated</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Updated</div>
                     <div className="font-medium text-foreground">{formatDateTime(item.updated_at || item.created_at)}</div>
                   </div>
                 </div>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Share your code</CardTitle>
-            <CardDescription>Invite new users and earn after their first deposit.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-2xl border border-border bg-secondary p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-primary">
-                  <Users className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Your referral code</div>
-                  <div className="text-xl font-semibold tracking-tight text-foreground">{referralCode}</div>
-                </div>
+        <section className="h-fit space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
+          <div>
+            <h2 className="text-base font-extrabold tracking-tight text-foreground">Share Your Code</h2>
+            <p className="text-xs text-muted-foreground">Invite new users and earn after their first deposit.</p>
+          </div>
+
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                <Users className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Your referral code</div>
+                <div className="font-mono text-xl font-extrabold tracking-tight text-foreground">{referralCode}</div>
               </div>
             </div>
+          </div>
 
-            <Button variant="secondary" onClick={() => copy(referralCode)} className="w-full border-border bg-card text-muted-foreground hover:bg-secondary">
-              <Copy className="h-4 w-4" />
-              Copy code
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="secondary" onClick={() => copy(referralCode)} className="h-11 rounded-2xl border border-border bg-background text-xs font-bold hover:bg-secondary">
+              {copied ? <Check className="mr-1.5 h-4 w-4 text-emerald-500" /> : <Copy className="mr-1.5 h-4 w-4" />}
+              Copy Code
             </Button>
-
-            <Button variant="secondary" onClick={() => copy(referralLink)} className="w-full border-border bg-card text-muted-foreground hover:bg-secondary">
-              <Link2 className="h-4 w-4" />
-              Copy link
+            <Button variant="secondary" onClick={() => copy(referralLink)} className="h-11 rounded-2xl border border-border bg-background text-xs font-bold hover:bg-secondary">
+              <Link2 className="mr-1.5 h-4 w-4" />
+              Copy Link
             </Button>
+          </div>
 
-            <Button onClick={() => window.open(referralLink, '_blank', 'noopener,noreferrer')} className="w-full">
-              <Share2 className="h-4 w-4" />
-              Open referral link
-            </Button>
+          <Button onClick={() => window.open(referralLink, '_blank', 'noopener,noreferrer')} className="h-11 w-full rounded-2xl text-xs font-bold">
+            <Share2 className="mr-1.5 h-4 w-4" />
+            Open Referral Link
+          </Button>
 
-            <div className="rounded-2xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground break-all">
-              {referralLink || 'Referral link is not available yet.'}
-            </div>
+          <div className="break-all rounded-2xl border border-border bg-secondary/40 px-3 py-2.5 font-mono text-[11px] text-muted-foreground">
+            {referralLink || 'Referral link is not available yet.'}
+          </div>
 
-            {copied ? <div className="text-xs font-medium text-primary">Copied to clipboard.</div> : null}
-          </CardContent>
-        </Card>
+          {copied ? <div className="text-xs font-semibold text-emerald-500">Copied to clipboard!</div> : null}
+        </section>
+      </div>
       </div>
     </div>
   );
