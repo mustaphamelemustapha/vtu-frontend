@@ -51,12 +51,12 @@ function useBrand() {
 }
 
 const navLinks = [
-  { label: 'Services', href: '#services' },
-  { label: 'Live Pricing', href: '#pricing' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'API Docs', href: '/documentation' },
-  { label: 'Why Us', href: '#trust' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Services', desc: 'Data, airtime, cable & bills', href: '#services', icon: Wifi },
+  { label: 'Live Pricing', desc: 'Wholesale & user data rates', href: '#pricing', icon: Zap },
+  { label: 'How It Works', desc: '3-step instant wallet flow', href: '#how-it-works', icon: Layers },
+  { label: 'API Docs', desc: 'Endpoints, plan IDs & webhooks', href: '/documentation', icon: Code2 },
+  { label: 'Why Us', desc: 'Security & auto-refunds', href: '#trust', icon: ShieldCheck },
+  { label: 'FAQ', desc: 'Answers to common questions', href: '#faq', icon: Headphones },
 ];
 
 const heroPoints = [
@@ -191,6 +191,35 @@ function PageSection({ eyebrow, title, description, align = 'left' }) {
 }
 
 function MobileMenu({ open, onClose }) {
+  const brand = useBrand();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
+  const handleNavClick = (e, href) => {
+    onClose();
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) {
+        window.setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      }
+    }
+  };
+
   return (
     <AnimatePresence>
       {open ? (
@@ -198,53 +227,98 @@ function MobileMenu({ open, onClose }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-slate-950/30 backdrop-blur-sm lg:hidden"
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md lg:hidden"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.22 }}
-            className="absolute inset-x-4 top-4 rounded-3xl border border-border bg-card p-4 shadow-[0_20px_60px_rgba(15,23,42,0.12)]"
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            className="absolute inset-x-3 top-3 max-h-[calc(100dvh-24px)] overflow-y-auto rounded-3xl border border-border bg-card shadow-2xl sm:inset-x-4 sm:top-4"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <BrandLogo className="[&_img]:h-8 [&_img]:w-8 [&_span]:text-base" />
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground/75"
-                aria-label="Close menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-5 grid gap-2">
-              {navLinks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
+            {/* Brand Header Strip */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent p-4 text-primary-foreground">
+              <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/95 p-0.5 shadow-sm">
+                    <img src={brand.logo} alt={brand.name} className="h-full w-full rounded-xl object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-extrabold tracking-tight">{brand.name}</div>
+                    <div className="truncate text-[11px] text-primary-foreground/85">{brand.tagline || 'Instant VTU & Bill Payments'}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
                   onClick={onClose}
-                  className="rounded-2xl border border-border px-4 py-3 text-sm font-medium text-foreground/75 transition hover:border-blue-200 hover:bg-blue-50 hover:text-foreground"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-primary-foreground transition hover:bg-white/30 active:scale-95"
+                  aria-label="Close menu"
                 >
-                  {item.label}
-                </a>
-              ))}
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Button asChild variant="secondary" className="h-11 rounded-full border-border bg-card text-foreground/75">
-                <Link href="/login" onClick={onClose}>
-                  Sign In
-                </Link>
-              </Button>
-              <Button asChild className="h-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
-                <Link href="/register" onClick={onClose}>
-                  Get Started
-                </Link>
-              </Button>
+            {/* Designed Nav List */}
+            <div className="p-3.5">
+              <div className="grid gap-2">
+                {navLinks.map((item) => {
+                  const Icon = item.icon;
+                  const inner = (
+                    <>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-bold text-foreground">{item.label}</div>
+                        <div className="truncate text-[11px] text-muted-foreground">{item.desc}</div>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+                    </>
+                  );
+
+                  if (item.href.startsWith('/')) {
+                    return (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        onClick={onClose}
+                        className="group flex items-center gap-3 rounded-2xl border border-border bg-background/60 px-3.5 py-2.5 transition hover:border-primary/40 hover:bg-secondary active:scale-[0.99]"
+                      >
+                        {inner}
+                      </Link>
+                    );
+                  }
+
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={(e) => handleNavClick(e, item.href)}
+                      className="group flex items-center gap-3 rounded-2xl border border-border bg-background/60 px-3.5 py-2.5 transition hover:border-primary/40 hover:bg-secondary active:scale-[0.99]"
+                    >
+                      {inner}
+                    </a>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border pt-4">
+                <Button asChild variant="secondary" className="h-11 rounded-2xl border border-border bg-secondary font-bold text-foreground hover:bg-secondary/80">
+                  <Link href="/login" onClick={onClose}>
+                    Sign In
+                  </Link>
+                </Button>
+                <Button asChild className="h-11 rounded-2xl bg-primary font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90">
+                  <Link href="/register" onClick={onClose}>
+                    Get Started
+                  </Link>
+                </Button>
+              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -331,7 +405,8 @@ function Header() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground/75"
+              aria-expanded={open}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-sm transition hover:bg-secondary active:scale-95"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
