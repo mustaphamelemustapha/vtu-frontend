@@ -165,33 +165,33 @@ export default function DocumentationView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090b10] text-zinc-100 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground">
       {/* ── Top Header Navigation ── */}
-      <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-[#0c0e16]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 font-extrabold text-white text-base shadow-lg shadow-blue-500/20">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-accent font-extrabold text-white text-base shadow-lg shadow-primary/20">
                 {brand.name.charAt(0)}
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold tracking-tight text-white text-base leading-none">
+                <span className="font-extrabold tracking-tight text-foreground text-base leading-none">
                   {brand.name}
                 </span>
-                <span className="text-[10px] font-bold tracking-widest uppercase text-blue-400 mt-0.5">
+                <span className="text-[10px] font-bold tracking-widest uppercase text-primary mt-0.5">
                   API Docs & Reseller Hub
                 </span>
               </div>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-zinc-400">
-              <a href="#quick-setup" className="hover:text-white transition-colors">Integration Guide</a>
-              <a href="#plan-ids" className="hover:text-blue-400 text-blue-400/90 transition-colors flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-muted-foreground">
+              <a href="#quick-setup" className="hover:text-foreground transition-colors">Integration Guide</a>
+              <a href="#plan-ids" className="hover:text-primary text-primary transition-colors flex items-center gap-1">
                 <Zap className="h-3.5 w-3.5 text-amber-400" /> Plan IDs
               </a>
-              <a href="#data-endpoint" className="hover:text-white transition-colors">Data & Airtime</a>
-              <a href="#webhooks" className="hover:text-white transition-colors">Webhooks</a>
-              <a href="#sandbox" className="hover:text-white transition-colors">Sandbox</a>
+              <a href="#data-endpoint" className="hover:text-foreground transition-colors">Data & Airtime</a>
+              <a href="#webhooks" className="hover:text-foreground transition-colors">Webhooks</a>
+              <a href="#sandbox" className="hover:text-foreground transition-colors">Sandbox</a>
             </nav>
           </div>
 
@@ -209,13 +209,13 @@ export default function DocumentationView() {
             )}
             <Link
               href="/login"
-              className="h-9 rounded-xl border border-zinc-700/70 bg-zinc-800/60 px-3.5 text-xs font-bold text-zinc-200 hover:bg-zinc-700/60 transition-all flex items-center"
+              className="h-9 rounded-xl border border-border bg-secondary px-3.5 text-xs font-bold text-foreground hover:bg-secondary transition-all flex items-center"
             >
               Sign In
             </Link>
             <Link
               href="/developer"
-              className="h-9 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-4 text-xs font-bold shadow-md shadow-blue-600/25 transition-all flex items-center gap-1.5"
+              className="h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-4 text-xs font-bold shadow-md shadow-primary/20 transition-all flex items-center gap-1.5"
             >
               <Key className="h-3.5 w-3.5" />
               Get API Key
@@ -229,19 +229,19 @@ export default function DocumentationView() {
         {/* ── Left Navigation Sidebar ── */}
         <aside className="hidden lg:block space-y-8 sticky top-24 h-fit max-h-[calc(100vh-7rem)] overflow-y-auto pr-3">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2 px-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2 px-2">
               Getting Started
             </div>
             <div className="space-y-1">
-              <a href="#quick-setup" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#quick-setup" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <Zap className="h-3.5 w-3.5 text-amber-400" />
                 3-Step Connection Guide
               </a>
-              <a href="#authentication" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#authentication" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <Key className="h-3.5 w-3.5" />
                 Authentication & Headers
               </a>
-              <a href="#base-urls" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#base-urls" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Base URLs
               </a>
@@ -249,52 +249,52 @@ export default function DocumentationView() {
           </div>
 
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-blue-400 mb-2 px-2 flex items-center justify-between">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-2 px-2 flex items-center justify-between">
               <span>Live Plan Catalog</span>
-              <span className="text-[9px] bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded-md font-mono">Live</span>
+              <span className="text-[9px] bg-primary/15 text-primary px-1.5 py-0.5 rounded-md font-mono">Live</span>
             </div>
             <div className="space-y-1">
-              <a href="#plan-ids" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600/15 border border-blue-500/30">
-                <Layers className="h-3.5 w-3.5 text-blue-400" />
+              <a href="#plan-ids" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white bg-primary/10 border border-primary/30">
+                <Layers className="h-3.5 w-3.5 text-primary" />
                 Plan IDs & Pricing Table
               </a>
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2 px-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2 px-2">
               Core Endpoints
             </div>
             <div className="space-y-1">
-              <a href="#balance-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#balance-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <span className="flex items-center gap-2">
                   <Wallet className="h-3.5 w-3.5 text-emerald-400" />
                   Check Wallet Balance
                 </span>
                 <span className="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-400">GET</span>
               </a>
-              <a href="#plans-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#plans-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <span className="flex items-center gap-2">
                   <Layers className="h-3.5 w-3.5 text-cyan-400" />
                   Fetch Live Plans (API)
                 </span>
                 <span className="text-[9px] font-mono px-1 rounded bg-emerald-500/20 text-emerald-400">GET</span>
               </a>
-              <a href="#data-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#data-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <span className="flex items-center gap-2">
-                  <Wifi className="h-3.5 w-3.5 text-blue-400" />
+                  <Wifi className="h-3.5 w-3.5 text-primary" />
                   Purchase Data Bundle
                 </span>
-                <span className="text-[9px] font-mono px-1 rounded bg-blue-500/20 text-blue-400">POST</span>
+                <span className="text-[9px] font-mono px-1 rounded bg-primary/15 text-primary">POST</span>
               </a>
-              <a href="#airtime-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#airtime-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <span className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 text-purple-400" />
                   Purchase Airtime
                 </span>
-                <span className="text-[9px] font-mono px-1 rounded bg-blue-500/20 text-blue-400">POST</span>
+                <span className="text-[9px] font-mono px-1 rounded bg-primary/15 text-primary">POST</span>
               </a>
-              <a href="#status-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#status-endpoint" className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <span className="flex items-center gap-2">
                   <RefreshCw className="h-3.5 w-3.5 text-amber-400" />
                   Query Transaction
@@ -305,23 +305,23 @@ export default function DocumentationView() {
           </div>
 
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2 px-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2 px-2">
               Advanced & Support
             </div>
             <div className="space-y-1">
-              <a href="#webhooks" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#webhooks" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <Send className="h-3.5 w-3.5 text-emerald-400" />
                 Webhooks & Signatures
               </a>
-              <a href="#sandbox" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#sandbox" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
                 Sandbox Testing Mode
               </a>
-              <a href="#error-codes" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#error-codes" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <AlertCircle className="h-3.5 w-3.5" />
                 Error & Status Codes
               </a>
-              <a href="#faq" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-colors">
+              <a href="#faq" className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
                 <HelpCircle className="h-3.5 w-3.5" />
                 Frequently Asked Questions
               </a>
@@ -332,51 +332,54 @@ export default function DocumentationView() {
         {/* ── Main Content Area ── */}
         <main className="space-y-16 min-w-0">
           {/* ━━━ HERO SECTION ━━━ */}
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 text-blue-400 text-xs font-bold mb-4">
-              <Zap className="h-3.5 w-3.5" /> Official API & Reseller Integration Guide
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Connect to {brand.name} API
-            </h1>
-            <p className="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl">
-              Vend automated MTN, Airtel, Glo, and 9mobile data bundles and airtime directly from your WordPress VTU plugin, custom script, or portal. Simple setup, instant automated delivery, and low wholesale prices.
-            </p>
-
-            {/* Quick Copy Base URL */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-[#12141e] px-3.5 py-2 text-xs font-mono text-zinc-300">
-                <span className="text-zinc-500 font-bold">BASE URL:</span>
-                <span className="text-blue-400 font-semibold">{apiBase}/developer</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(`${apiBase}/developer`, 'base_url')}
-                  className="ml-2 text-zinc-400 hover:text-white transition-colors"
-                  title="Copy Base URL"
-                >
-                  {copiedKey === 'base_url' ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                </button>
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-6 text-primary-foreground shadow-lg shadow-primary/20 sm:p-8">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm mb-4">
+                <Zap className="h-3.5 w-3.5" /> Official API &amp; Reseller Integration Guide
               </div>
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+                Connect to {brand.name} API
+              </h1>
+              <p className="mt-3 max-w-2xl text-xs leading-relaxed text-primary-foreground/85 sm:text-sm">
+                Vend automated MTN, Airtel, Glo, and 9mobile data bundles and airtime directly from your WordPress VTU plugin, custom script, or portal. Simple setup, instant automated delivery, and low wholesale prices.
+              </p>
 
-              <Link
-                href="/developer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all"
-              >
-                <Key className="h-3.5 w-3.5" /> Copy My API Key
-              </Link>
+              {/* Quick Copy Base URL */}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="flex max-w-full items-center gap-2 rounded-2xl bg-black/20 px-3.5 py-2 font-mono text-xs backdrop-blur-sm">
+                  <span className="font-bold text-primary-foreground/75">BASE URL:</span>
+                  <span className="truncate font-semibold">{apiBase}/developer</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(`${apiBase}/developer`, 'base_url')}
+                    className="ml-1 shrink-0 text-primary-foreground/80 transition hover:text-white"
+                    title="Copy Base URL"
+                  >
+                    {copiedKey === 'base_url' ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
+                  </button>
+                </div>
+
+                <Link
+                  href="/developer"
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-white/90"
+                >
+                  <Key className="h-3.5 w-3.5 text-primary" /> Copy My API Key
+                </Link>
+              </div>
             </div>
-          </div>
+          </section>
 
           {/* ━━━ SECTION 1: COMPLETE INTEGRATION PROCESS (DEVELOPERS & RESELLERS) ━━━ */}
           <section id="quick-setup" className="scroll-mt-24 space-y-6">
-            <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-b from-blue-950/20 to-zinc-900/40 p-6 sm:p-8 backdrop-blur-xl">
-              <div className="flex items-center gap-2.5 text-blue-400 font-bold text-sm uppercase tracking-wider mb-2">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+              <div className="flex items-center gap-2.5 text-primary font-bold text-sm uppercase tracking-wider mb-2">
                 <Code2 className="h-4 w-4" /> Step-by-Step Integration Process
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
                 How to Integrate {brand.name} API in 5 Minutes
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-6 max-w-3xl">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-6 max-w-3xl">
                 Whether you are connecting a custom Node.js / PHP / Python backend or a ready-made VTU portal, follow these 5 steps from signup to live production vending:
               </p>
 
@@ -387,7 +390,7 @@ export default function DocumentationView() {
                     title: 'Activate Developer Access',
                     body: (
                       <>
-                        Sign up or <Link href="/login" className="text-blue-400 underline">log in</Link>, open the <Link href="/developer" className="text-blue-400 underline font-semibold">Developer / API</Link> page, and click <strong>Request / Activate API Access</strong>.
+                        Sign up or <Link href="/login" className="text-primary underline">log in</Link>, open the <Link href="/developer" className="text-primary underline font-semibold">Developer / API</Link> page, and click <strong>Request / Activate API Access</strong>.
                       </>
                     ),
                   },
@@ -396,7 +399,7 @@ export default function DocumentationView() {
                     title: 'Generate Live & Test Keys',
                     body: (
                       <>
-                        Click <strong>Generate API Keys</strong> and copy your Live Secret (<code className="text-zinc-300 font-mono text-[10px]">mele_live_...</code>) and Sandbox Test Secret (<code className="text-sky-300 font-mono text-[10px]">mele_test_...</code>) immediately.
+                        Click <strong>Generate API Keys</strong> and copy your Live Secret (<code className="text-foreground font-mono text-[10px]">mele_live_...</code>) and Sandbox Test Secret (<code className="text-sky-300 font-mono text-[10px]">mele_test_...</code>) immediately.
                       </>
                     ),
                   },
@@ -414,7 +417,7 @@ export default function DocumentationView() {
                     title: 'Set Webhook & Sync Plans',
                     body: (
                       <>
-                        Add your HTTPS Webhook URL on <Link href="/developer" className="text-blue-400 underline">/developer</Link> to receive instant callbacks, and fetch live plan IDs from <code className="text-zinc-300 font-mono text-[10px]">GET /data/plans</code>.
+                        Add your HTTPS Webhook URL on <Link href="/developer" className="text-primary underline">/developer</Link> to receive instant callbacks, and fetch live plan IDs from <code className="text-foreground font-mono text-[10px]">GET /data/plans</code>.
                       </>
                     ),
                   },
@@ -428,12 +431,12 @@ export default function DocumentationView() {
                     ),
                   },
                 ].map((item) => (
-                  <div key={item.step} className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4 space-y-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white font-extrabold text-xs">
+                  <div key={item.step} className="rounded-2xl border border-border bg-zinc-950/60 p-4 space-y-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white font-extrabold text-xs">
                       {item.step}
                     </div>
-                    <h3 className="font-bold text-xs text-white">{item.title}</h3>
-                    <p className="text-[11px] text-zinc-400 leading-relaxed">{item.body}</p>
+                    <h3 className="font-bold text-xs text-foreground">{item.title}</h3>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">{item.body}</p>
                   </div>
                 ))}
               </div>
@@ -442,22 +445,22 @@ export default function DocumentationView() {
 
           {/* ━━━ BASE URLS ━━━ */}
           <section id="base-urls" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <ExternalLink className="h-5 w-5 text-blue-400" /> Base URLs & Environments
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <ExternalLink className="h-5 w-5 text-primary" /> Base URLs & Environments
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Both <strong>Live</strong> and <strong>Sandbox Test</strong> requests use the same Base URL — the environment is automatically determined by your API key prefix (<code className="text-emerald-400 font-mono">mele_live_...</code> vs <code className="text-sky-400 font-mono">mele_test_...</code>).
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-emerald-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+              <div className="rounded-2xl border border-emerald-500/25 bg-card p-4 space-y-1.5">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Production (Live Vending)</div>
-                <div className="font-mono text-xs text-white break-all">{apiBase}/developer</div>
-                <div className="text-[11px] text-zinc-400">Key prefix: <code className="text-emerald-300 font-mono">mele_live_...</code> (Debits real wallet)</div>
+                <div className="font-mono text-xs text-foreground break-all">{apiBase}/developer</div>
+                <div className="text-[11px] text-muted-foreground">Key prefix: <code className="text-emerald-300 font-mono">mele_live_...</code> (Debits real wallet)</div>
               </div>
-              <div className="rounded-2xl border border-sky-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+              <div className="rounded-2xl border border-sky-500/25 bg-card p-4 space-y-1.5">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">Sandbox (Free Testing)</div>
-                <div className="font-mono text-xs text-white break-all">{apiBase}/developer</div>
-                <div className="text-[11px] text-zinc-400">Key prefix: <code className="text-sky-300 font-mono">mele_test_...</code> (₦1,000,000 virtual wallet)</div>
+                <div className="font-mono text-xs text-foreground break-all">{apiBase}/developer</div>
+                <div className="text-[11px] text-muted-foreground">Key prefix: <code className="text-sky-300 font-mono">mele_test_...</code> (₦1,000,000 virtual wallet)</div>
               </div>
             </div>
           </section>
@@ -469,10 +472,10 @@ export default function DocumentationView() {
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
                   <Zap className="h-3.5 w-3.5" /> Reseller Mapping Catalog
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground">
                   Live Plan IDs & Pricing
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                   Click the <strong>Copy ID</strong> button on any plan to paste the ID directly into your VTU portal or plugin.
                 </p>
               </div>
@@ -481,7 +484,7 @@ export default function DocumentationView() {
                 <button
                   type="button"
                   onClick={copyAllJson}
-                  className="h-9 px-3 rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold transition-all flex items-center gap-1.5"
+                  className="h-9 px-3 rounded-xl border border-border bg-secondary hover:bg-zinc-700 text-foreground text-xs font-bold transition-all flex items-center gap-1.5"
                   title="Copy full plan catalog as JSON"
                 >
                   {copiedKey === 'all_json' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Download className="h-3.5 w-3.5" />}
@@ -490,16 +493,16 @@ export default function DocumentationView() {
                 <button
                   type="button"
                   onClick={fetchPublicPlans}
-                  className="h-9 w-9 rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-all"
+                  className="h-9 w-9 rounded-xl border border-border bg-secondary hover:bg-zinc-700 text-foreground flex items-center justify-center transition-all"
                   title="Refresh live plan catalog"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${plansLoading ? 'animate-spin text-blue-400' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ${plansLoading ? 'animate-spin text-primary' : ''}`} />
                 </button>
               </div>
             </div>
 
             {/* Filter & Search Bar */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#12141e] p-3 sm:p-4 mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
               {/* Network Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {['ALL', 'MTN', 'AIRTEL', 'GLO', '9MOBILE'].map((net) => (
@@ -509,8 +512,8 @@ export default function DocumentationView() {
                     onClick={() => setSelectedNetwork(net)}
                     className={`h-8 px-3 rounded-lg text-xs font-bold transition-all ${
                       selectedNetwork === net
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800'
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary'
                     }`}
                   >
                     {net}
@@ -520,7 +523,7 @@ export default function DocumentationView() {
 
               {/* Type Pills & Search */}
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1 border border-zinc-800 rounded-lg bg-zinc-900/60 p-0.5">
+                <div className="hidden sm:flex items-center gap-1 border border-border rounded-lg bg-secondary/60 p-0.5">
                   {[
                     { key: 'ALL', label: 'All Types' },
                     { key: 'SME', label: 'SME' },
@@ -532,8 +535,8 @@ export default function DocumentationView() {
                       onClick={() => setSelectedType(t.key)}
                       className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
                         selectedType === t.key
-                          ? 'bg-zinc-700 text-white'
-                          : 'text-zinc-400 hover:text-white'
+                          ? 'bg-zinc-700 text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {t.label}
@@ -542,23 +545,23 @@ export default function DocumentationView() {
                 </div>
 
                 <div className="relative flex-1 sm:w-60">
-                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
+                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <input
                     type="text"
                     placeholder="Search 1GB, 2GB, SME..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-8 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 font-medium"
+                    className="h-8 w-full rounded-lg border border-border bg-secondary pl-8 pr-3 text-xs text-foreground placeholder-zinc-500 focus:outline-none focus:border-blue-500 font-medium"
                   />
                 </div>
               </div>
             </div>
 
             {/* Catalog Table */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden shadow-xl">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <thead className="border-b border-border bg-secondary/70 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="py-3 px-4">Network</th>
                       <th className="py-3 px-4">Type</th>
@@ -570,33 +573,33 @@ export default function DocumentationView() {
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60 font-medium">
                     {filteredPlans.map((plan) => (
-                      <tr key={plan.id} className="hover:bg-zinc-900/40 transition-colors">
+                      <tr key={plan.id} className="hover:bg-secondary/40 transition-colors">
                         <td className="py-3 px-4">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border uppercase tracking-wider ${
-                              NETWORK_COLORS[plan.network] || 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                              NETWORK_COLORS[plan.network] || 'bg-secondary text-muted-foreground border-border'
                             }`}
                           >
                             {plan.network}
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-[11px] text-zinc-400 font-mono">
+                          <span className="text-[11px] text-muted-foreground font-mono">
                             {plan.data_type}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-bold text-white">
+                        <td className="py-3 px-4 font-bold text-foreground">
                           {plan.plan_name}
                         </td>
                         <td className="py-3 px-4">
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="font-mono font-extrabold text-blue-400 bg-blue-500/10 border border-blue-500/25 px-2.5 py-1 rounded-md text-xs">
+                            <span className="font-mono font-extrabold text-primary bg-primary/10 border border-blue-500/25 px-2.5 py-1 rounded-md text-xs">
                               {plan.id}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopy(plan.id, `plan_${plan.id}`)}
-                              className="h-7 px-2 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors flex items-center gap-1 text-[11px] font-semibold"
+                              className="h-7 px-2 rounded-md bg-secondary hover:bg-zinc-700 text-foreground hover:text-foreground transition-colors flex items-center gap-1 text-[11px] font-semibold"
                               title={`Copy Plan ID ${plan.id}`}
                             >
                               {copiedKey === `plan_${plan.id}` ? (
@@ -613,7 +616,7 @@ export default function DocumentationView() {
                             </button>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-zinc-400">
+                        <td className="py-3 px-4 text-muted-foreground">
                           {plan.validity}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400 text-sm">
@@ -626,7 +629,7 @@ export default function DocumentationView() {
               </div>
 
               {filteredPlans.length === 0 && (
-                <div className="p-8 text-center text-zinc-500 text-xs">
+                <div className="p-8 text-center text-muted-foreground text-xs">
                   No data plans found matching &quot;{searchQuery}&quot;. Clear search or switch network filter.
                 </div>
               )}
@@ -635,28 +638,28 @@ export default function DocumentationView() {
 
           {/* ━━━ SECTION 3: AUTHENTICATION ━━━ */}
           <section id="authentication" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Key className="h-5 w-5 text-blue-400" /> Authentication
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Key className="h-5 w-5 text-primary" /> Authentication
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Every request to the {brand.name} developer endpoints requires your API Key. Pass it in your HTTP headers using either the standard <code className="bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded text-zinc-200 font-mono text-xs">Authorization</code> header or the <code className="bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded text-zinc-200 font-mono text-xs">X-API-Key</code> header:
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Every request to the {brand.name} developer endpoints requires your API Key. Pass it in your HTTP headers using either the standard <code className="bg-secondary border border-border px-1.5 py-0.5 rounded text-foreground font-mono text-xs">Authorization</code> header or the <code className="bg-secondary border border-border px-1.5 py-0.5 rounded text-foreground font-mono text-xs">X-API-Key</code> header:
             </p>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs text-zinc-300 space-y-2">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-800/80 text-[11px] text-zinc-500 uppercase font-bold">
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs text-foreground space-y-2">
+              <div className="flex items-center justify-between pb-2 border-b border-border text-[11px] text-muted-foreground uppercase font-bold">
                 <span>Standard Header Formats</span>
                 <button
                   type="button"
                   onClick={() => handleCopy('Authorization: Token YOUR_API_KEY', 'auth_header')}
-                  className="text-zinc-400 hover:text-white flex items-center gap-1"
+                  className="text-muted-foreground hover:text-foreground flex items-center gap-1"
                 >
                   {copiedKey === 'auth_header' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                   Copy
                 </button>
               </div>
-              <div className="text-blue-400">Authorization: Token YOUR_API_KEY</div>
-              <div className="text-zinc-400">Authorization: Bearer YOUR_API_KEY</div>
-              <div className="text-zinc-400">X-API-Key: YOUR_API_KEY</div>
+              <div className="text-primary">Authorization: Token YOUR_API_KEY</div>
+              <div className="text-muted-foreground">Authorization: Bearer YOUR_API_KEY</div>
+              <div className="text-muted-foreground">X-API-Key: YOUR_API_KEY</div>
             </div>
           </section>
 
@@ -664,30 +667,30 @@ export default function DocumentationView() {
           <section id="balance-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">GET</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Check Wallet Balance</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Check Wallet Balance</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Check your available wallet balance to ensure you have sufficient funds before dispatching orders.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground flex items-center justify-between">
               <div>
                 <span className="text-emerald-400 font-bold mr-2">GET</span>
                 <span>{apiBase}/developer/user</span>
-                <span className="text-zinc-500 ml-2">(or /developer/wallet)</span>
+                <span className="text-muted-foreground ml-2">(or /developer/wallet)</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(`${apiBase}/developer/user`, 'balance_url')}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {copiedKey === 'balance_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
 
             {/* Response Box */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Sample 200 Success Response</div>
               <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
 {`{
   "status": "success",
@@ -708,12 +711,12 @@ export default function DocumentationView() {
           <section id="plans-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">GET</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Fetch Live Data Plans &amp; Your API Prices</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Fetch Live Data Plans &amp; Your API Prices</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Programmatically pull all active data bundles, plan IDs, and your exact reseller rates so your platform stays automatically synced.
             </p>
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground flex items-center justify-between">
               <div>
                 <span className="text-emerald-400 font-bold mr-2">GET</span>
                 <span>{apiBase}/developer/data/plans</span>
@@ -721,13 +724,13 @@ export default function DocumentationView() {
               <button
                 type="button"
                 onClick={() => handleCopy(`${apiBase}/developer/data/plans`, 'plans_url')}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {copiedKey === 'plans_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Sample 200 Success Response</div>
               <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
 {`{
   "status": true,
@@ -753,36 +756,36 @@ export default function DocumentationView() {
           {/* ━━━ SECTION 5: PURCHASE DATA ENDPOINT ━━━ */}
           <section id="data-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/25 text-blue-400 font-mono text-xs font-bold">POST</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Purchase Data Bundle</h2>
+              <span className="px-2 py-0.5 rounded bg-primary/10 border border-blue-500/25 text-primary font-mono text-xs font-bold">POST</span>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Purchase Data Bundle</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Vends a specific data plan to the recipient&apos;s phone number. Delivery takes between 2 to 10 seconds.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground flex items-center justify-between">
               <div>
-                <span className="text-blue-400 font-bold mr-2">POST</span>
+                <span className="text-primary font-bold mr-2">POST</span>
                 <span>{apiBase}/developer/data</span>
-                <span className="text-zinc-500 ml-2">(or /developer/data/purchase)</span>
+                <span className="text-muted-foreground ml-2">(or /developer/data/purchase)</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(`${apiBase}/developer/data`, 'data_post_url')}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {copiedKey === 'data_post_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
 
             {/* Request Parameters Table */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden">
-              <div className="p-3 bg-zinc-900/60 border-b border-zinc-800 text-xs font-bold text-zinc-300 uppercase tracking-wider">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="p-3 bg-secondary/60 border-b border-border text-xs font-bold text-foreground uppercase tracking-wider">
                 Request Body (JSON)
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-800 text-[11px] text-zinc-500 uppercase">
+                  <thead className="border-b border-border text-[11px] text-muted-foreground uppercase">
                     <tr>
                       <th className="p-3">Field</th>
                       <th className="p-3">Type</th>
@@ -792,34 +795,34 @@ export default function DocumentationView() {
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60 font-medium">
                     <tr>
-                      <td className="p-3 font-mono text-blue-400">phone</td>
-                      <td className="p-3 text-zinc-400">String</td>
+                      <td className="p-3 font-mono text-primary">phone</td>
+                      <td className="p-3 text-muted-foreground">String</td>
                       <td className="p-3"><span className="text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] font-bold">YES</span></td>
-                      <td className="p-3 text-zinc-300">Recipient 11-digit phone number (e.g. <code className="text-zinc-400 font-mono">08012345678</code>). Aliases: <code className="text-zinc-500 font-mono">phone_number</code>, <code className="text-zinc-500 font-mono">mobile_number</code>.</td>
+                      <td className="p-3 text-foreground">Recipient 11-digit phone number (e.g. <code className="text-muted-foreground font-mono">08012345678</code>). Aliases: <code className="text-muted-foreground font-mono">phone_number</code>, <code className="text-muted-foreground font-mono">mobile_number</code>.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-mono text-blue-400">plan</td>
-                      <td className="p-3 text-zinc-400">Integer</td>
+                      <td className="p-3 font-mono text-primary">plan</td>
+                      <td className="p-3 text-muted-foreground">Integer</td>
                       <td className="p-3"><span className="text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] font-bold">YES</span></td>
-                      <td className="p-3 text-zinc-300">The numerical <strong>Plan ID</strong> from the catalog table above (e.g. <code className="text-zinc-400 font-mono">402</code>). Alias: <code className="text-zinc-500 font-mono">plan_id</code>.</td>
+                      <td className="p-3 text-foreground">The numerical <strong>Plan ID</strong> from the catalog table above (e.g. <code className="text-muted-foreground font-mono">402</code>). Alias: <code className="text-muted-foreground font-mono">plan_id</code>.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-mono text-blue-400">network</td>
-                      <td className="p-3 text-zinc-400">String / Int</td>
+                      <td className="p-3 font-mono text-primary">network</td>
+                      <td className="p-3 text-muted-foreground">String / Int</td>
                       <td className="p-3"><span className="text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] font-bold">YES</span></td>
-                      <td className="p-3 text-zinc-300">Network identifier: <code className="text-zinc-400 font-mono">1</code> or <code className="text-zinc-400 font-mono">&quot;MTN&quot;</code>, <code className="text-zinc-400 font-mono">2</code> or <code className="text-zinc-400 font-mono">&quot;GLO&quot;</code>, <code className="text-zinc-400 font-mono">3</code> or <code className="text-zinc-400 font-mono">&quot;9MOBILE&quot;</code>, <code className="text-zinc-400 font-mono">4</code> or <code className="text-zinc-400 font-mono">&quot;AIRTEL&quot;</code>.</td>
+                      <td className="p-3 text-foreground">Network identifier: <code className="text-muted-foreground font-mono">1</code> or <code className="text-muted-foreground font-mono">&quot;MTN&quot;</code>, <code className="text-muted-foreground font-mono">2</code> or <code className="text-muted-foreground font-mono">&quot;GLO&quot;</code>, <code className="text-muted-foreground font-mono">3</code> or <code className="text-muted-foreground font-mono">&quot;9MOBILE&quot;</code>, <code className="text-muted-foreground font-mono">4</code> or <code className="text-muted-foreground font-mono">&quot;AIRTEL&quot;</code>.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-mono text-blue-400">bypass</td>
-                      <td className="p-3 text-zinc-400">Boolean</td>
-                      <td className="p-3"><span className="text-zinc-500 text-[10px]">Optional</span></td>
-                      <td className="p-3 text-zinc-300">Set to <code className="text-zinc-400 font-mono">true</code> if number is ported across carriers. Alias: <code className="text-zinc-500 font-mono">Ported_number</code>.</td>
+                      <td className="p-3 font-mono text-primary">bypass</td>
+                      <td className="p-3 text-muted-foreground">Boolean</td>
+                      <td className="p-3"><span className="text-muted-foreground text-[10px]">Optional</span></td>
+                      <td className="p-3 text-foreground">Set to <code className="text-muted-foreground font-mono">true</code> if number is ported across carriers. Alias: <code className="text-muted-foreground font-mono">Ported_number</code>.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-mono text-blue-400">request-id</td>
-                      <td className="p-3 text-zinc-400">String</td>
-                      <td className="p-3"><span className="text-zinc-500 text-[10px]">Optional</span></td>
-                      <td className="p-3 text-zinc-300">Unique reference string from your portal for idempotency. Alias: <code className="text-zinc-500 font-mono">reference</code>.</td>
+                      <td className="p-3 font-mono text-primary">request-id</td>
+                      <td className="p-3 text-muted-foreground">String</td>
+                      <td className="p-3"><span className="text-muted-foreground text-[10px]">Optional</span></td>
+                      <td className="p-3 text-foreground">Unique reference string from your portal for idempotency. Alias: <code className="text-muted-foreground font-mono">reference</code>.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -827,8 +830,8 @@ export default function DocumentationView() {
             </div>
 
             {/* Code Tabs */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden shadow-lg">
-              <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-lg">
+              <div className="flex items-center justify-between border-b border-border bg-zinc-950 px-4 py-2">
                 <div className="flex items-center gap-1">
                   {['curl', 'php', 'python', 'javascript'].map((lang) => (
                     <button
@@ -837,8 +840,8 @@ export default function DocumentationView() {
                       onClick={() => setActiveTab(lang)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-all ${
                         activeTab === lang
-                          ? 'bg-blue-600 text-white'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+                          ? 'bg-primary text-white'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                       }`}
                     >
                       {lang === 'javascript' ? 'Node.JS' : lang}
@@ -857,14 +860,14 @@ export default function DocumentationView() {
                       : `const res = await fetch('${apiBase}/developer/data', {\n  method: 'POST',\n  headers: {\n    'Authorization': 'Token YOUR_API_KEY',\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({\n    network: 'MTN',\n    phone: '08012345678',\n    plan: 402,\n    'request-id': 'ORD_' + Date.now()\n  })\n});\nconst data = await res.json();\nconsole.log(data);`;
                     handleCopy(code, 'tab_code');
                   }}
-                  className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 font-semibold"
+                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 font-semibold"
                 >
                   {copiedKey === 'tab_code' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                   Copy Code
                 </button>
               </div>
 
-              <div className="p-4 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed">
+              <div className="p-4 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
                 {activeTab === 'curl' && (
                   <pre>{`curl -X POST "${apiBase}/developer/data" \\
   -H "Authorization: Token YOUR_API_KEY" \\
@@ -937,8 +940,8 @@ console.log(data);`}</pre>
             </div>
 
             {/* Sample Success Response */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Sample 200 Success Response</div>
               <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
 {`{
   "status": true,
@@ -959,30 +962,30 @@ console.log(data);`}</pre>
           <section id="airtime-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/25 text-purple-400 font-mono text-xs font-bold">POST</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Purchase Airtime Topup</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Purchase Airtime Topup</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Instant airtime recharge for MTN, Airtel, Glo, and 9mobile with wholesale discount.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground flex items-center justify-between">
               <div>
                 <span className="text-purple-400 font-bold mr-2">POST</span>
                 <span>{apiBase}/developer/topup</span>
-                <span className="text-zinc-500 ml-2">(or /developer/airtime/purchase)</span>
+                <span className="text-muted-foreground ml-2">(or /developer/airtime/purchase)</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(`${apiBase}/developer/topup`, 'airtime_url')}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {copiedKey === 'airtime_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample Request Payload</div>
-              <pre className="text-zinc-300 overflow-x-auto whitespace-pre">
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Sample Request Payload</div>
+              <pre className="text-foreground overflow-x-auto whitespace-pre">
 {`{
   "network": "MTN",
   "phone": "08012345678",
@@ -997,33 +1000,33 @@ console.log(data);`}</pre>
           <section id="status-endpoint" className="scroll-mt-24 space-y-4">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">GET</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Query Data &amp; Airtime Transaction Status</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Query Data &amp; Airtime Transaction Status</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Check the real-time status of any <strong>Data</strong> or <strong>Airtime</strong> transaction using the <code className="text-zinc-200 font-mono">reference</code> / <code className="text-zinc-200 font-mono">request-id</code> you submitted at purchase time.
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Check the real-time status of any <strong>Data</strong> or <strong>Airtime</strong> transaction using the <code className="text-foreground font-mono">reference</code> / <code className="text-foreground font-mono">request-id</code> you submitted at purchase time.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 flex items-center justify-between">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground flex items-center justify-between">
               <div className="space-y-1">
                 <div>
                   <span className="text-emerald-400 font-bold mr-2">GET</span>
                   <span>{apiBase}/developer/airtime/status?ref=YOUR_REFERENCE</span>
                 </div>
-                <div className="text-[11px] text-zinc-500">
-                  Aliases: <code className="text-zinc-400">/developer/data/status?ref=...</code> or <code className="text-zinc-400">/developer/transaction/status?ref=...</code>
+                <div className="text-[11px] text-muted-foreground">
+                  Aliases: <code className="text-muted-foreground">/developer/data/status?ref=...</code> or <code className="text-muted-foreground">/developer/transaction/status?ref=...</code>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(`${apiBase}/developer/transaction/status?ref=YOUR_REFERENCE`, 'status_url')}
-                className="text-zinc-400 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
               >
                 {copiedKey === 'status_url' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-              <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Sample 200 Success Response</div>
+            <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+              <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Sample 200 Success Response</div>
               <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
 {`{
   "status": true,
@@ -1048,26 +1051,26 @@ console.log(data);`}</pre>
           <section id="webhooks" className="scroll-mt-24 space-y-5">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs font-bold">WEBHOOK</span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">Webhooks &amp; Callback Verification</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Webhooks &amp; Callback Verification</h2>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Whenever a pending Data or Airtime transaction finishes (<code className="text-emerald-400 font-mono">delivered</code> or <code className="text-rose-400 font-mono">failed</code>), {brand.name} dispatches an HTTP <code className="text-zinc-200 font-mono">POST</code> JSON callback to your configured Webhook URL.
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Whenever a pending Data or Airtime transaction finishes (<code className="text-emerald-400 font-mono">delivered</code> or <code className="text-rose-400 font-mono">failed</code>), {brand.name} dispatches an HTTP <code className="text-foreground font-mono">POST</code> JSON callback to your configured Webhook URL.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#12141e] px-4 py-2.5 font-mono text-xs text-zinc-300 space-y-1">
+            <div className="rounded-xl border border-border bg-card px-4 py-2.5 font-mono text-xs text-foreground space-y-1">
               <div>
-                <span className="text-blue-400 font-bold mr-2">POST</span>
+                <span className="text-primary font-bold mr-2">POST</span>
                 <span>{apiBase}/developer/webhook/config</span>
-                <span className="text-zinc-500 ml-2">(or configure inside <Link href="/developer" className="text-blue-400 underline">/developer</Link>)</span>
+                <span className="text-muted-foreground ml-2">(or configure inside <Link href="/developer" className="text-primary underline">/developer</Link>)</span>
               </div>
-              <div className="text-[11px] text-zinc-400">
-                Body: <code className="text-zinc-200">{`{"webhook_url": "https://your-domain.com/webhooks/vtu"}`}</code> — returns your <code className="text-amber-300">webhook_secret</code> (<code className="text-amber-300">whsec_...</code>).
+              <div className="text-[11px] text-muted-foreground">
+                Body: <code className="text-foreground">{`{"webhook_url": "https://your-domain.com/webhooks/vtu"}`}</code> — returns your <code className="text-amber-300">webhook_secret</code> (<code className="text-amber-300">whsec_...</code>).
               </div>
             </div>
 
             <div className="grid lg:grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 font-mono text-xs">
-                <div className="text-[11px] font-bold uppercase text-zinc-500 mb-2">Incoming Webhook Payload</div>
+              <div className="rounded-2xl border border-border bg-card p-4 font-mono text-xs">
+                <div className="text-[11px] font-bold uppercase text-muted-foreground mb-2">Incoming Webhook Payload</div>
                 <pre className="text-emerald-400 overflow-x-auto whitespace-pre">
 {`{
   "event": "transaction.updated",
@@ -1083,20 +1086,20 @@ console.log(data);`}</pre>
                 </pre>
               </div>
 
-              <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-4 space-y-2.5 text-xs">
+              <div className="rounded-2xl border border-border bg-card p-4 space-y-2.5 text-xs">
                 <div className="text-[11px] font-bold uppercase text-amber-400 font-mono">Authenticity Verification (HMAC-SHA512)</div>
-                <p className="text-zinc-400 leading-relaxed">
-                  Every callback includes the <code className="text-zinc-200 font-mono">X-Mele-Signature</code> HTTP header. Compute an <strong>HMAC-SHA512</strong> hex digest of the raw JSON body using your <code className="text-amber-300 font-mono">webhook_secret</code> (<code className="text-amber-300 font-mono">whsec_...</code>) and compare safely.
+                <p className="text-muted-foreground leading-relaxed">
+                  Every callback includes the <code className="text-foreground font-mono">X-Mele-Signature</code> HTTP header. Compute an <strong>HMAC-SHA512</strong> hex digest of the raw JSON body using your <code className="text-amber-300 font-mono">webhook_secret</code> (<code className="text-amber-300 font-mono">whsec_...</code>) and compare safely.
                 </p>
-                <div className="rounded-lg bg-zinc-900/80 border border-zinc-800 p-2.5 font-mono text-[11px] text-zinc-300">
-                  Header: <span className="text-blue-400">X-Mele-Signature</span><br />
+                <div className="rounded-lg bg-secondary/80 border border-border p-2.5 font-mono text-[11px] text-foreground">
+                  Header: <span className="text-primary">X-Mele-Signature</span><br />
                   Algorithm: <span className="text-emerald-400">HMAC-SHA512 (hex)</span>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden">
-              <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border bg-zinc-950 px-4 py-2">
                 <div className="flex items-center gap-1">
                   {['javascript', 'php', 'python'].map((lang) => (
                     <button
@@ -1106,7 +1109,7 @@ console.log(data);`}</pre>
                       className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition-all ${
                         webhookTab === lang
                           ? 'bg-emerald-600 text-white'
-                          : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                       }`}
                     >
                       {lang === 'javascript' ? 'Node.JS' : lang}
@@ -1123,13 +1126,13 @@ console.log(data);`}</pre>
                       : `import hmac, hashlib, os\n\ndef verify_webhook(raw_body: bytes, signature: str) -> bool:\n    secret = os.environ["WEBHOOK_SECRET"].encode("utf-8")\n    expected = hmac.new(secret, raw_body, hashlib.sha512).hexdigest()\n    return hmac.compare_digest(expected, signature or "")`;
                     handleCopy(code, 'wh_code');
                   }}
-                  className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 font-semibold"
+                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 font-semibold"
                 >
                   {copiedKey === 'wh_code' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                   Copy Code
                 </button>
               </div>
-              <div className="p-4 font-mono text-xs text-zinc-300 overflow-x-auto leading-relaxed">
+              <div className="p-4 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
                 {webhookTab === 'javascript' && (
                   <pre>{`const crypto = require('crypto');
 
@@ -1175,29 +1178,29 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
 
           {/* ━━━ SECTION 7C: SANDBOX TESTING MODE ━━━ */}
           <section id="sandbox" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-sky-400" /> Sandbox Testing Mode (No Funding Needed)
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               Test your entire integration (balance check, data, airtime, and status queries) without depositing real funds:
             </p>
             <div className="grid sm:grid-cols-3 gap-4 text-xs">
-              <div className="rounded-2xl border border-sky-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+              <div className="rounded-2xl border border-sky-500/25 bg-card p-4 space-y-1.5">
                 <div className="font-bold text-sky-400">1. Use Test Secret Key</div>
-                <p className="text-zinc-400 leading-relaxed">
-                  Replace <code className="text-zinc-200 font-mono">mele_live_</code> with <code className="text-sky-300 font-mono">mele_test_</code> (or use the Test Key shown on <Link href="/developer" className="text-blue-400 underline">/developer</Link>).
+                <p className="text-muted-foreground leading-relaxed">
+                  Replace <code className="text-foreground font-mono">mele_live_</code> with <code className="text-sky-300 font-mono">mele_test_</code> (or use the Test Key shown on <Link href="/developer" className="text-primary underline">/developer</Link>).
                 </p>
               </div>
-              <div className="rounded-2xl border border-emerald-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+              <div className="rounded-2xl border border-emerald-500/25 bg-card p-4 space-y-1.5">
                 <div className="font-bold text-emerald-400">2. Simulate Success</div>
-                <p className="text-zinc-400 leading-relaxed">
-                  Starts with <strong>₦1,000,000</strong> virtual balance. Any standard phone number (e.g. <code className="text-zinc-200 font-mono">08012345678</code>) returns <code className="text-emerald-400 font-mono">delivered</code>.
+                <p className="text-muted-foreground leading-relaxed">
+                  Starts with <strong>₦1,000,000</strong> virtual balance. Any standard phone number (e.g. <code className="text-foreground font-mono">08012345678</code>) returns <code className="text-emerald-400 font-mono">delivered</code>.
                 </p>
               </div>
-              <div className="rounded-2xl border border-rose-500/25 bg-[#0c0e16] p-4 space-y-1.5">
+              <div className="rounded-2xl border border-rose-500/25 bg-card p-4 space-y-1.5">
                 <div className="font-bold text-rose-400">3. Simulate Failure</div>
-                <p className="text-zinc-400 leading-relaxed">
-                  Send a phone number ending in <code className="text-rose-300 font-mono">0000</code> (e.g. <code className="text-zinc-200 font-mono">08012340000</code>) to simulate a carrier timeout / <code className="text-rose-400 font-mono">failed</code> response.
+                <p className="text-muted-foreground leading-relaxed">
+                  Send a phone number ending in <code className="text-rose-300 font-mono">0000</code> (e.g. <code className="text-foreground font-mono">08012340000</code>) to simulate a carrier timeout / <code className="text-rose-400 font-mono">failed</code> response.
                 </p>
               </div>
             </div>
@@ -1205,12 +1208,12 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
 
           {/* ━━━ SECTION 8: ERROR & STATUS CODES ━━━ */}
           <section id="error-codes" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-amber-400" /> HTTP Status & Error Codes
             </h2>
-            <div className="rounded-2xl border border-zinc-800 bg-[#0c0e16] overflow-hidden">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-zinc-800 bg-zinc-900/60 text-[11px] font-bold text-zinc-400 uppercase">
+                <thead className="border-b border-border bg-secondary/60 text-[11px] font-bold text-muted-foreground uppercase">
                   <tr>
                     <th className="p-3">Status Code</th>
                     <th className="p-3">Meaning</th>
@@ -1220,28 +1223,28 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
                 <tbody className="divide-y divide-zinc-800/60 font-medium">
                   <tr>
                     <td className="p-3 font-mono font-bold text-emerald-400">200 OK</td>
-                    <td className="p-3 text-zinc-300">Transaction Successful or Processing</td>
-                    <td className="p-3 text-zinc-400">Order placed and dispatched to telecom network.</td>
+                    <td className="p-3 text-foreground">Transaction Successful or Processing</td>
+                    <td className="p-3 text-muted-foreground">Order placed and dispatched to telecom network.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono font-bold text-amber-400">400 Bad Request</td>
-                    <td className="p-3 text-zinc-300">Insufficient Wallet Balance or Invalid Phone</td>
-                    <td className="p-3 text-zinc-400">Fund your {brand.name} wallet or verify phone number is 11 digits.</td>
+                    <td className="p-3 text-foreground">Insufficient Wallet Balance or Invalid Phone</td>
+                    <td className="p-3 text-muted-foreground">Fund your {brand.name} wallet or verify phone number is 11 digits.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono font-bold text-rose-400">401 Unauthorized</td>
-                    <td className="p-3 text-zinc-300">Invalid or Missing API Key</td>
-                    <td className="p-3 text-zinc-400">Verify your <code className="text-zinc-300 font-mono">Authorization: Token ...</code> header.</td>
+                    <td className="p-3 text-foreground">Invalid or Missing API Key</td>
+                    <td className="p-3 text-muted-foreground">Verify your <code className="text-foreground font-mono">Authorization: Token ...</code> header.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono font-bold text-rose-400">404 Not Found</td>
-                    <td className="p-3 text-zinc-300">Plan ID Not Found</td>
-                    <td className="p-3 text-zinc-400">Check the Plan IDs table above and ensure the plan ID is correct for the network.</td>
+                    <td className="p-3 text-foreground">Plan ID Not Found</td>
+                    <td className="p-3 text-muted-foreground">Check the Plan IDs table above and ensure the plan ID is correct for the network.</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono font-bold text-purple-400">429 Rate Limited</td>
-                    <td className="p-3 text-zinc-300">Too Many Requests</td>
-                    <td className="p-3 text-zinc-400">Maximum 30 requests per minute per IP/account.</td>
+                    <td className="p-3 text-foreground">Too Many Requests</td>
+                    <td className="p-3 text-muted-foreground">Maximum 30 requests per minute per IP/account.</td>
                   </tr>
                 </tbody>
               </table>
@@ -1250,8 +1253,8 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
 
           {/* ━━━ SECTION 9: RESELLER FAQ ━━━ */}
           <section id="faq" className="scroll-mt-24 space-y-4">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <HelpCircle className="h-5 w-5 text-blue-400" /> Reseller Frequently Asked Questions
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <HelpCircle className="h-5 w-5 text-primary" /> Reseller Frequently Asked Questions
             </h2>
             <div className="space-y-3">
               {[
@@ -1272,12 +1275,12 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
                   a: 'Any WordPress VTU plugin or script that supports standard token headers and custom plan ID mapping (such as Monster VTU, Smart Recharge, VTU Auto, or Telecomabode-compatible integrations) works out of the box.',
                 },
               ].map((item, idx) => (
-                <div key={idx} className="rounded-2xl border border-zinc-800 bg-[#0c0e16] p-5 space-y-1.5">
-                  <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                    <ChevronRight className="h-4 w-4 text-blue-400 shrink-0" />
+                <div key={idx} className="rounded-2xl border border-border bg-card p-5 space-y-1.5">
+                  <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
+                    <ChevronRight className="h-4 w-4 text-primary shrink-0" />
                     {item.q}
                   </h3>
-                  <p className="text-xs text-zinc-400 pl-6 leading-relaxed">
+                  <p className="text-xs text-muted-foreground pl-6 leading-relaxed">
                     {item.a}
                   </p>
                 </div>
@@ -1286,10 +1289,10 @@ def verify_webhook(raw_body: bytes, signature: str) -> bool:
           </section>
 
           {/* ━━━ FOOTER CTA ━━━ */}
-          <div className="rounded-3xl border border-zinc-800 bg-gradient-to-r from-blue-900/30 via-zinc-900 to-zinc-900 p-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="rounded-3xl border border-border bg-gradient-to-r from-blue-900/30 via-zinc-900 to-zinc-900 p-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-white">Need help connecting your website?</h3>
-              <p className="text-xs text-zinc-400">Our integration team is available to assist you with API keys, plan IDs, and plugin setup.</p>
+              <h3 className="text-lg font-bold text-foreground">Need help connecting your website?</h3>
+              <p className="text-xs text-muted-foreground">Our integration team is available to assist you with API keys, plan IDs, and plugin setup.</p>
             </div>
             <div className="flex items-center gap-3">
               {brand.whatsappLink && (
