@@ -258,267 +258,227 @@ export default function CableTvPage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-6 pb-28 md:pb-8">
-        
-        {/* Header with Live Wallet Balance */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">Services</div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">Cable TV Subscription</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Instant activation for DStv, GOtv, StarTimes, and Showmax.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-border bg-card/60 px-4 py-2 backdrop-blur-xl shadow-sm">
-              <Wallet className="h-4 w-4 text-emerald-400" />
-              <div className="text-right">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Balance</div>
-                <div className="text-sm font-bold text-foreground">₦{formatMoney(wallet?.balance || 0)}</div>
-              </div>
-              <Link href="/wallet" className="ml-2 rounded-lg bg-primary/10 p-1.5 text-primary hover:bg-primary/20 transition">
-                <Plus className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <Button 
-              variant="secondary" 
-              onClick={() => { loadInitialData(); loadPackages(provider); }} 
-              className="border-border bg-background/50 text-muted-foreground hover:bg-card hover:text-foreground backdrop-blur-sm"
-            >
-              <RefreshCw className={cn('h-4 w-4', (loading || packagesLoading) && 'animate-spin')} />
-            </Button>
-          </div>
-        </div>
-
+      <div className="space-y-5 pb-36 md:pb-8">
         {/* Main 2-Column Grid */}
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          
-          {/* Left Column: Form & Providers */}
-          <div className="space-y-6">
-            <Card className="relative overflow-hidden border-border/40 bg-card/40 backdrop-blur-2xl shadow-xl">
-              <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[6rem] -z-10 pointer-events-none" />
-              <CardContent className="relative z-10 space-y-8 p-5 md:p-8">
-                
-                {/* 1. Provider Selection Cards */}
-                <section className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">1. Select Provider</div>
-                      <p className="text-sm text-muted-foreground mt-0.5">Choose your cable television operator</p>
-                    </div>
-                    <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary text-[10px] tracking-wider uppercase font-semibold">
-                      Instant Auto-Recharge
-                    </Badge>
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          {/* Left Column: Banner + Form */}
+          <div className="space-y-4">
+            {/* 1. Brand Header Banner + Integrated Provider Selector */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                    <Tv2 className="h-5 w-5" />
                   </div>
+                  <div>
+                    <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Cable TV</h1>
+                    <p className="text-xs text-primary-foreground/85">Instant activation for DStv, GOtv, StarTimes & Showmax</p>
+                  </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {CABLE_PROVIDERS.map((item) => {
-                      const isSelected = provider === item.id;
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur-sm">
+                    <Wallet className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">₦{formatMoney(wallet?.balance || 0)}</span>
+                    <Link href="/wallet" className="ml-1 rounded-lg bg-white/25 px-2 py-0.5 text-[11px] hover:bg-white/35">
+                      + Fund
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { loadInitialData(); loadPackages(provider); }}
+                    aria-label="Refresh cable TV providers"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                  >
+                    <RefreshCw className={cn('h-4 w-4', (loading || packagesLoading) && 'animate-spin')} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Provider Selector Pills inside Banner */}
+              <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm sm:grid-cols-4">
+                {CABLE_PROVIDERS.map((item) => {
+                  const isSelected = provider === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectProvider(item.id)}
+                      className={cn(
+                        'flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition',
+                        isSelected
+                          ? 'bg-white text-slate-950 shadow-sm'
+                          : 'text-primary-foreground/90 hover:bg-white/15'
+                      )}
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
+                        <Image
+                          src={item.logo}
+                          alt={item.name}
+                          width={20}
+                          height={20}
+                          className="h-full w-full object-contain"
+                          unoptimized
+                        />
+                      </span>
+                      <span className="truncate">{item.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 2. Smartcard / IUC & Bouquet Selection */}
+            <section className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-sm">
+              {/* Smartcard / IUC & Verification */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="cable-smartcard" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Smartcard / IUC Number ({selectedProviderInfo.name})
+                  </label>
+                  <span className="text-[11px] text-muted-foreground">Verify account name</span>
+                </div>
+
+                <div className="flex gap-2">
+                  <Input
+                    id="cable-smartcard"
+                    value={smartcardNumber}
+                    onChange={(e) => handleSmartcardChange(e.target.value)}
+                    placeholder="e.g. 7024567890"
+                    className="h-12 flex-1 rounded-2xl border-border bg-background font-mono text-base tracking-wider focus-visible:border-primary focus-visible:ring-primary/30"
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleVerify}
+                    disabled={verifying || !smartcardNumber || smartcardNumber.trim().length < 5}
+                    className="h-12 gap-2 rounded-2xl border border-primary/20 bg-primary/10 px-5 font-semibold text-primary hover:bg-primary/20"
+                  >
+                    {verifying ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span className="hidden sm:inline">Checking</span>
+                      </>
+                    ) : (
+                      <>
+                        <Search className="h-4 w-4" />
+                        <span>Verify</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <AnimatePresence>
+                  {verifiedCustomer && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-700 dark:text-emerald-300"
+                    >
+                      <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Verified Customer</div>
+                        <div className="truncate text-sm font-bold text-foreground">{verifiedCustomer}</div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {verificationError && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      className="flex items-center gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+                    >
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      <span>{verificationError}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Bouquet Selection */}
+              <div className="space-y-3 border-t border-border pt-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Select Bouquet</div>
+                  {packages.length > 0 && (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {packages.length} plans
+                    </span>
+                  )}
+                </div>
+
+                {packagesLoading ? (
+                  <div className="flex flex-col items-center justify-center gap-3 py-10 text-muted-foreground">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    <span className="text-sm">Fetching available bouquets...</span>
+                  </div>
+                ) : packages.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-border bg-secondary/30 p-8 text-center text-sm text-muted-foreground">
+                    No packages currently available for this provider.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {packages.map((pkg) => {
+                      const isSelected = selectedPackage?.code === pkg.code;
+                      const price = Number(pkg.amount || 0);
                       return (
                         <button
-                          key={item.id}
+                          key={pkg.code}
                           type="button"
-                          onClick={() => handleSelectProvider(item.id)}
+                          onClick={() => setSelectedPackage(pkg)}
                           className={cn(
-                            'group relative flex flex-col items-center justify-center p-4 rounded-2xl border text-center transition-all duration-300',
+                            'group relative flex flex-col items-center justify-between overflow-hidden rounded-2xl border p-3.5 text-center transition',
                             isSelected
-                              ? cn('bg-card border-2 shadow-xl ring-2', item.activeGlow)
-                              : cn('border-border bg-card/30 hover:bg-card/70 hover:scale-[1.02]', item.accentBorder)
+                              ? 'border-primary bg-primary/10 ring-2 ring-primary/30 shadow-sm'
+                              : 'border-border bg-background hover:border-primary/40 hover:bg-secondary/50'
                           )}
                         >
-                          <div className={cn(
-                            'relative h-14 w-14 rounded-2xl flex items-center justify-center p-2 mb-3 bg-gradient-to-br transition-all duration-300',
-                            item.color,
-                            isSelected ? 'ring-2 ring-primary/40 shadow-inner scale-105' : 'group-hover:scale-105'
-                          )}>
-                            <Image
-                              src={item.logo}
-                              alt={item.name}
-                              width={48}
-                              height={48}
-                              className="object-contain max-h-11 max-w-11 drop-shadow-sm"
-                            />
-                            {isSelected && (
-                              <div className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-md animate-in zoom-in-50">
-                                <Check className="h-3 w-3 stroke-[3]" />
-                              </div>
-                            )}
+                          <div className="w-full space-y-1">
+                            <div className="text-[10px] font-extrabold uppercase tracking-widest text-primary">
+                              {selectedProviderInfo.name}
+                            </div>
+                            <div className="line-clamp-2 text-xs font-bold text-foreground sm:text-sm">
+                              {pkg.name}
+                            </div>
+                            <div className="pt-1 text-base font-extrabold tabular-nums text-foreground">
+                              ₦{formatMoney(price)}
+                            </div>
                           </div>
-                          
-                          <span className={cn('text-sm font-bold tracking-tight', isSelected ? 'text-foreground' : 'text-foreground/80')}>
-                            {item.name}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">
-                            {item.tagline}
-                          </span>
+                          {isSelected && (
+                            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                              <Check className="h-3 w-3" /> Selected
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
-                </section>
+                )}
+              </div>
 
-                {/* 2. Smartcard / IUC & Verification */}
-                <section className="space-y-4 pt-2 border-t border-border/20">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">2. Customer Account</div>
-                      <p className="text-sm text-muted-foreground mt-0.5">Enter the Smartcard or IUC number to verify the account name</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex gap-2">
-                      <div className="relative flex-1 group">
-                        <Input
-                          value={smartcardNumber}
-                          onChange={(e) => handleSmartcardChange(e.target.value)}
-                          placeholder="e.g. 7024567890"
-                          className="h-12 md:h-14 bg-background/50 backdrop-blur-sm text-lg font-mono tracking-wider border-border focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all rounded-xl"
-                        />
-                        <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                      </div>
-                      
-                      <Button
-                        type="button"
-                        onClick={handleVerify}
-                        disabled={verifying || !smartcardNumber || smartcardNumber.trim().length < 5}
-                        className="h-12 md:h-14 px-5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 font-semibold gap-2 transition"
-                      >
-                        {verifying ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span className="hidden sm:inline">Checking</span>
-                          </>
-                        ) : (
-                          <>
-                            <Search className="h-4 w-4" />
-                            <span>Verify</span>
-                          </>
-                        )}
-                      </Button>
-                    </div>
-
-                    {/* Verification Status Feedback */}
-                    <AnimatePresence>
-                      {verifiedCustomer && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          className="flex items-center gap-3 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                        >
-                          <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0" />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">Verified Customer</div>
-                            <div className="text-sm font-bold text-white truncate">{verifiedCustomer}</div>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {verificationError && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          className="flex items-center gap-3 p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-sm"
-                        >
-                          <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
-                          <span>{verificationError}</span>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </section>
-
-                {/* 3. Package / Bouquet Selection */}
-                <section className="space-y-4 pt-2 border-t border-border/20">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">3. Select Bouquet / Package</div>
-                      <p className="text-sm text-muted-foreground mt-0.5">Choose your subscription plan</p>
-                    </div>
-                    {packages.length > 0 && (
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {packages.length} plans available
-                      </span>
-                    )}
-                  </div>
-
-                  {packagesLoading ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground gap-3">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                      <span className="text-sm">Fetching available bouquets...</span>
-                    </div>
-                  ) : packages.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-border/60 bg-secondary/20 p-8 text-center text-sm text-muted-foreground">
-                      No packages currently available for this provider.
-                    </div>
-                  ) : (
-                    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-                      {packages.map((pkg) => {
-                        const isSelected = selectedPackage?.code === pkg.code;
-                        const price = Number(pkg.amount || 0);
-                        return (
-                          <button
-                            key={pkg.code}
-                            type="button"
-                            onClick={() => setSelectedPackage(pkg)}
-                            className={cn(
-                              'group relative flex flex-col justify-between p-4 rounded-2xl border text-left transition-all duration-200',
-                              isSelected
-                                ? 'border-primary bg-primary/10 shadow-lg shadow-primary/5 ring-1 ring-primary/40'
-                                : 'border-border bg-card/40 hover:bg-card/70 hover:border-border'
-                            )}
-                          >
-                            <div className="flex items-start justify-between gap-2 mb-3">
-                              <span className={cn('text-sm font-bold tracking-tight line-clamp-1', isSelected ? 'text-foreground' : 'text-foreground/90')}>
-                                {pkg.name}
-                              </span>
-                              {isSelected ? (
-                                <div className="h-4 w-4 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0 mt-0.5">
-                                  <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                </div>
-                              ) : (
-                                <div className="h-4 w-4 rounded-full border border-border shrink-0 mt-0.5 group-hover:border-white/40" />
-                              )}
-                            </div>
-
-                            <div className="mt-auto pt-2 border-t border-border/70 flex items-baseline justify-between">
-                              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Price</span>
-                              <span className="text-base font-extrabold text-emerald-400">
-                                ₦{formatMoney(price)}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-
-                {/* 4. Phone Number (Optional / Notification) */}
-                <section className="space-y-4 pt-2 border-t border-border/20">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">4. Notification Phone (Optional)</div>
-                    <p className="text-sm text-muted-foreground mt-0.5">Phone number to receive SMS confirmation & transaction updates</p>
-                  </div>
-                  <div className="relative group">
-                    <Input
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      inputMode="tel"
-                      placeholder="08012345678"
-                      className="h-12 md:h-14 bg-background/50 backdrop-blur-sm text-lg font-mono tracking-wider border-border focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all rounded-xl"
-                    />
-                    <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                  </div>
-                  {phoneError && (
-                    <p className="text-xs font-medium text-rose-400">{phoneError}</p>
-                  )}
-                </section>
-
-              </CardContent>
-            </Card>
+              {/* Notification Phone */}
+              <div className="space-y-2.5 border-t border-border pt-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="cable-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Notification Phone (Optional)
+                  </label>
+                  <span className="text-[11px] text-muted-foreground">SMS confirmation</span>
+                </div>
+                <Input
+                  id="cable-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  inputMode="tel"
+                  placeholder="08012345678"
+                  className="h-12 rounded-2xl border-border bg-background font-mono text-base tracking-wider focus-visible:border-primary focus-visible:ring-primary/30"
+                />
+                {phoneError && (
+                  <p className="text-xs font-medium text-destructive">{phoneError}</p>
+                )}
+              </div>
+            </section>
           </div>
 
           {/* Right Column: Sticky PremiumReceipt Order Summary */}

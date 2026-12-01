@@ -1,17 +1,14 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, RefreshCw, Wallet } from 'lucide-react';
+import { RefreshCw, Smartphone, Wallet } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { PageHeader } from '@/components/page-header';
 import { cn } from '@/lib/utils';
-import { NetworkCard, PremiumReceipt } from '@/components/service-ui';
+import { Input } from '@/components/ui/input';
+import { PremiumReceipt } from '@/components/service-ui';
 
 function stringifyList(items) {
   return Array.isArray(items) ? items.map((item) => String(item || '').trim()).filter(Boolean) : [];
@@ -102,114 +99,145 @@ export default function AirtimePage() {
 
   return (
     <div className="-mx-4 -my-5 min-h-[calc(100vh-40px)] bg-background px-4 py-5 text-foreground md:-mx-6 md:-my-5 md:px-6 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <div className="space-y-6 pb-28 md:pb-8">
-      <PageHeader
-        eyebrow="Services"
-        title="Airtime"
-        description="Top up supported Nigerian networks instantly from your wallet."
-        actions={(
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3.5 py-2 text-xs shadow-sm">
-              <Wallet className="h-4 w-4 text-primary" />
-              <span className="text-muted-foreground">Balance:</span>
-              <span className="font-bold tabular-nums text-foreground">
-                {wallet ? `₦${formatMoney(walletBalance)}` : '₦...'}
-              </span>
-              <Link href="/wallet" className="ml-1 inline-flex items-center gap-0.5 rounded-lg bg-primary/10 px-2 py-0.5 font-semibold text-primary hover:bg-primary/20">
-                <Plus className="h-3 w-3" /> Fund
-              </Link>
-            </div>
-            <Button variant="secondary" onClick={load} className="border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground">
-              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-              Refresh
-            </Button>
-          </div>
-        )}
-      />
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="relative overflow-hidden border-border/40 bg-card/40 backdrop-blur-2xl shadow-xl">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[6rem] -z-10 pointer-events-none" />
-          <CardContent className="relative z-10 space-y-6 p-5 md:space-y-8 md:p-8">
-            <section className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Select network</div>
-                  <div className="mt-2 text-sm text-muted-foreground">Choose your network to purchase airtime.</div>
+      <div className="space-y-5 pb-36 md:pb-8">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-4">
+            {/* 1. Brand Header Banner + Integrated Network Selector */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-accent p-5 text-primary-foreground shadow-lg shadow-primary/20">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                    <Smartphone className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">Airtime Top-up</h1>
+                    <p className="text-xs text-primary-foreground/85">Instant airtime recharge for all Nigerian networks</p>
+                  </div>
                 </div>
-                <Badge className="border-border bg-secondary text-muted-foreground">Live catalog</Badge>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur-sm">
+                    <Wallet className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">{wallet ? `₦${formatMoney(walletBalance)}` : '₦...'}</span>
+                    <Link href="/wallet" className="ml-1 rounded-lg bg-white/25 px-2 py-0.5 text-[11px] hover:bg-white/35">
+                      + Fund
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={load}
+                    aria-label="Refresh airtime networks"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                  >
+                    <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+
+              {/* Network Selector Pills inside Banner */}
+              <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-black/15 p-1.5 backdrop-blur-sm sm:grid-cols-4">
                 {networks.map((item) => {
-                  const active = network === item;
+                  const isActive = network === item;
+                  const label = item === '9mobile' ? '9mobile' : item.toUpperCase();
                   return (
-                    <NetworkCard
+                    <button
                       key={item}
-                      networkKey={item}
-                      label={item === '9mobile' ? '9mobile' : item.toUpperCase()}
-                      selected={active}
+                      type="button"
                       onClick={() => setNetwork(item)}
-                    />
+                      className={cn(
+                        'flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition',
+                        isActive
+                          ? 'bg-white text-slate-950 shadow-sm'
+                          : 'text-primary-foreground/90 hover:bg-white/15'
+                      )}
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
+                        <Image
+                          src={`/brand/networks/${item}.png`}
+                          alt={label}
+                          width={20}
+                          height={20}
+                          className="h-full w-full object-contain"
+                          unoptimized
+                        />
+                      </span>
+                      <span className="truncate">{label}</span>
+                    </button>
                   );
                 })}
                 {!networks.length ? (
-                  <div className="rounded-[22px] border border-dashed border-border bg-secondary px-4 py-3 text-sm text-muted-foreground sm:col-span-2 lg:col-span-4">
-                    Network catalog is still loading.
+                  <div className="col-span-full rounded-xl bg-white/10 px-3 py-2 text-center text-xs text-primary-foreground/85">
+                    Loading networks...
                   </div>
                 ) : null}
               </div>
             </section>
 
-            <section className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-4">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Phone number</div>
-                  <div className="mt-2 text-sm text-muted-foreground">Enter the recipient phone number.</div>
+            {/* 2. Phone & Amount Card */}
+            <section className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-sm">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="airtime-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Recipient Phone Number
+                  </label>
+                  <span className="text-[11px] font-medium text-muted-foreground">Format: 080... or 234...</span>
                 </div>
-                <div className="relative group">
-                  <Input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    inputMode="tel"
-                    placeholder="08012345678"
-                    className="h-[52px] md:h-14 bg-background/50 backdrop-blur-sm text-lg font-mono tracking-wider border-border focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all rounded-xl"
-                  />
-                  <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                </div>
-                <p className={cn('text-xs font-medium', phoneError ? 'text-rose-400' : 'text-muted-foreground')}>
-                  {phoneError || 'Format: 080... or 234...'}
-                </p>
+                <Input
+                  id="airtime-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  inputMode="tel"
+                  placeholder="08012345678"
+                  className="h-12 rounded-2xl border-border bg-background font-mono text-base tracking-wider focus-visible:border-primary focus-visible:ring-primary/30"
+                />
+                {phoneError ? <p className="text-xs font-medium text-destructive">{phoneError}</p> : null}
+
+                {recentPhones.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[11px] font-medium text-muted-foreground">Recent:</span>
+                    {recentPhones.map((entry) => (
+                      <button
+                        key={entry}
+                        type="button"
+                        onClick={() => setPhone(entry)}
+                        className="rounded-full border border-border bg-secondary/50 px-2.5 py-1 font-mono text-[11px] font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
+                      >
+                        {entry}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Amount (NGN)</div>
-                  <div className="mt-2 text-sm text-muted-foreground">Enter the airtime amount to charge.</div>
+              <div className="space-y-2.5 border-t border-border pt-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="airtime-amount" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Amount (NGN)
+                  </label>
+                  <span className={cn('text-[11px] font-medium', amountError || isBalanceInsufficient ? 'text-destructive' : 'text-muted-foreground')}>
+                    {amountError || (isBalanceInsufficient ? `Insufficient balance (₦${formatMoney(walletBalance)})` : 'Tap a quick amount or type')}
+                  </span>
                 </div>
-                <div className="relative group">
-                  <Input 
-                    value={amount} 
-                    onChange={(e) => setAmount(e.target.value)} 
-                    inputMode="decimal" 
-                    placeholder="500" 
-                    className="h-[52px] md:h-14 bg-background/50 backdrop-blur-sm text-lg font-mono tracking-wider border-border focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all rounded-xl"
-                  />
-                  <div className="absolute inset-0 -z-10 bg-primary/5 rounded-xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity" />
-                </div>
-                <p className={cn('text-xs font-medium', amountError || isBalanceInsufficient ? 'text-destructive' : 'text-muted-foreground')}>
-                  {amountError || (isBalanceInsufficient ? `Insufficient balance (₦${formatMoney(walletBalance)} available)` : 'Tap a quick amount or type your own.')}
-                </p>
-                <div className="flex flex-wrap gap-2">
+                <Input
+                  id="airtime-amount"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="500"
+                  className="h-12 rounded-2xl border-border bg-background font-mono text-base tracking-wider focus-visible:border-primary focus-visible:ring-primary/30"
+                />
+                <div className="grid grid-cols-3 gap-2 pt-1 sm:grid-cols-6">
                   {QUICK_AMOUNTS.map((val) => (
                     <button
                       key={val}
                       type="button"
                       onClick={() => setAmount(String(val))}
                       className={cn(
-                        'rounded-xl border px-3 py-1.5 text-xs font-bold tabular-nums transition',
+                        'rounded-2xl border py-2.5 text-xs font-bold tabular-nums transition',
                         Number(amount) === val
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-secondary'
+                          ? 'border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                          : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-secondary'
                       )}
                     >
                       ₦{val.toLocaleString()}
@@ -218,47 +246,28 @@ export default function AirtimePage() {
                 </div>
               </div>
             </section>
+          </div>
 
-            {recentPhones.length > 0 && (
-              <section className="space-y-3 pt-1">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Recent recipients</div>
-                <div className="flex flex-wrap gap-2">
-                  {recentPhones.map((entry) => (
-                    <button
-                      key={entry}
-                      type="button"
-                      onClick={() => setPhone(entry)}
-                      className="rounded-full border border-border bg-card px-3 py-1.5 font-mono text-xs font-medium text-foreground transition hover:border-primary/40 hover:bg-secondary"
-                    >
-                      {entry}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="sticky top-6 h-fit">
-          <PremiumReceipt
-            title="Airtime purchase"
-            items={[
-              { label: 'Network', value: network ? (network === '9mobile' ? '9mobile' : network.toUpperCase()) : '—' },
-              { label: 'Phone', value: cleanPhone || '—' },
-              { label: 'Amount', value: `₦${Number.isFinite(parsedAmount) && parsedAmount > 0 ? formatMoney(parsedAmount) : '0.00'}` },
-              { label: 'Wallet balance', value: `₦${formatMoney(wallet?.balance || 0)}` }
-            ]}
-            total={Number.isFinite(parsedAmount) && parsedAmount > 0 ? formatMoney(parsedAmount) : '0.00'}
-            totalLabel="Total Cost"
-            buttonText="Buy Airtime"
-            onConfirm={submit}
-            isBusy={busy}
-            disabled={!canSubmit}
-            errorMessage={message}
-          />
+          <div className="sticky top-6 h-fit">
+            <PremiumReceipt
+              title="Airtime purchase"
+              items={[
+                { label: 'Network', value: network ? (network === '9mobile' ? '9mobile' : network.toUpperCase()) : '—' },
+                { label: 'Phone', value: cleanPhone || '—' },
+                { label: 'Amount', value: `₦${Number.isFinite(parsedAmount) && parsedAmount > 0 ? formatMoney(parsedAmount) : '0.00'}` },
+                { label: 'Wallet balance', value: `₦${formatMoney(wallet?.balance || 0)}` }
+              ]}
+              total={Number.isFinite(parsedAmount) && parsedAmount > 0 ? formatMoney(parsedAmount) : '0.00'}
+              totalLabel="Total Cost"
+              buttonText="Buy Airtime"
+              onConfirm={submit}
+              isBusy={busy}
+              disabled={!canSubmit}
+              errorMessage={message}
+            />
+          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 }
