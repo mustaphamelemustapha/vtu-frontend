@@ -569,6 +569,66 @@ export default function Admin() {
     }
   };
 
+  const resetUserPin = async (user) => {
+    if (!window.confirm(`Clear transaction PIN for ${user.email}? They will be able to set a new 4-digit PIN.`)) return;
+    try {
+      const res = await apiFetch(`/admin/users/${user.id}/reset-pin`, { method: "POST" });
+      showToast(res?.message || "Transaction PIN cleared.", "success");
+      if (Number(userDetailData?.user?.id) === Number(user.id)) {
+        await fetchUserDetails(user.id, { silent: true });
+      }
+    } catch (err) {
+      showToast(err?.message || "PIN reset failed.", "error");
+    }
+  };
+
+  const setUserPin = async (user) => {
+    const raw = window.prompt(`Enter a new 4-digit transaction PIN for ${user.email}:`);
+    if (raw === null) return;
+    const pin = raw.replace(/\D/g, "");
+    if (pin.length !== 4) {
+      showToast("PIN must be exactly 4 digits.", "error");
+      return;
+    }
+    try {
+      const res = await apiFetch(`/admin/users/${user.id}/set-pin`, {
+        method: "POST",
+        body: { pin },
+      });
+      showToast(res?.message || "Transaction PIN updated.", "success");
+      if (Number(userDetailData?.user?.id) === Number(user.id)) {
+        await fetchUserDetails(user.id, { silent: true });
+      }
+    } catch (err) {
+      showToast(err?.message || "Set PIN failed.", "error");
+    }
+  };
+
+  const resetUserPassword = async (user) => {
+    const raw = window.prompt(
+      `Enter a temporary password for ${user.email} (min 6 chars), or leave blank to auto-generate one:`
+    );
+    if (raw === null) return;
+    const trimmed = raw.trim();
+    if (trimmed && trimmed.length < 6) {
+      showToast("Password must be at least 6 characters.", "error");
+      return;
+    }
+    if (!window.confirm(`Reset login password for ${user.email}?`)) return;
+    try {
+      const res = await apiFetch(`/admin/users/${user.id}/reset-password`, {
+        method: "POST",
+        body: trimmed ? { new_password: trimmed } : { generate: true },
+      });
+      showToast(res?.message || "Password updated.", "success");
+      if (res?.temporary_password) {
+        window.prompt(`Temporary password for ${user.email} (copy and share securely):`, res.temporary_password);
+      }
+    } catch (err) {
+      showToast(err?.message || "Password reset failed.", "error");
+    }
+  };
+
   const openFund = (user) => {
     setSelectedUser(user);
     setFundForm({ amount: 1000, description: "Admin funding" });
@@ -1965,6 +2025,24 @@ export default function Admin() {
                 type="button"
                 onClick={() => openFund(userDetailData?.user || selectedUser)}>
                 Fund Wallet
+              </button>
+              <button
+                className="ghost"
+                type="button"
+                onClick={() => resetUserPin(userDetailData?.user || selectedUser)}>
+                Clear PIN
+              </button>
+              <button
+                className="ghost"
+                type="button"
+                onClick={() => setUserPin(userDetailData?.user || selectedUser)}>
+                Set PIN
+              </button>
+              <button
+                className="ghost danger"
+                type="button"
+                onClick={() => resetUserPassword(userDetailData?.user || selectedUser)}>
+                Reset Password
               </button>
               {(userDetailData?.user?.is_active ?? selectedUser.is_active) ? (
                 <button
