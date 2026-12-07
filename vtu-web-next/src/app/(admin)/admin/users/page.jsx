@@ -11,6 +11,9 @@ import {
   adminSuspendUser,
   adminUpdateUserRole,
   adminUpdateReferralCode,
+  adminResetUserPin,
+  adminSetUserPin,
+  adminResetUserPassword,
 } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -575,6 +578,102 @@ function AdminUsersPageContent() {
                     <div className="rounded-xl border bg-card p-4 shadow-sm">
                       <div className="text-xs font-medium text-muted-foreground">Total Referred</div>
                       <div className="mt-1 text-2xl font-semibold text-foreground">{(selectedDetails?.referred_users || []).length}</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 mt-4">
+                    <h4 className="font-semibold text-sm">Security &amp; Credentials</h4>
+                    <div className="rounded-xl border bg-card p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                      <div className="text-xs text-muted-foreground">
+                        Reset locked or forgotten customer PINs and login passwords.
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={busy}
+                          onClick={async () => {
+                            if (!window.confirm(`Clear transaction PIN for ${selectedUser.email}?`)) return;
+                            setBusy(true);
+                            try {
+                              const res = await adminResetUserPin(selectedUser.id);
+                              alert(res?.message || 'Transaction PIN cleared.');
+                            } catch (err) {
+                              alert(err?.message || 'Failed to clear PIN.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          Clear PIN
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={busy}
+                          onClick={async () => {
+                            const raw = window.prompt(`Enter a new 4-digit PIN for ${selectedUser.email}:`);
+                            if (raw === null) return;
+                            const pin = raw.replace(/\D/g, '');
+                            if (pin.length !== 4) {
+                              alert('PIN must be exactly 4 digits.');
+                              return;
+                            }
+                            setBusy(true);
+                            try {
+                              const res = await adminSetUserPin(selectedUser.id, pin);
+                              alert(res?.message || 'Transaction PIN updated.');
+                            } catch (err) {
+                              alert(err?.message || 'Failed to set PIN.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          Set PIN
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={busy}
+                          onClick={async () => {
+                            const raw = window.prompt(
+                              `Enter a temporary password for ${selectedUser.email} (min 6 chars), or leave blank to auto-generate one:`
+                            );
+                            if (raw === null) return;
+                            const trimmed = raw.trim();
+                            if (trimmed && trimmed.length < 6) {
+                              alert('Password must be at least 6 characters.');
+                              return;
+                            }
+                            if (!window.confirm(`Reset login password for ${selectedUser.email}?`)) return;
+                            setBusy(true);
+                            try {
+                              const res = await adminResetUserPassword(
+                                selectedUser.id,
+                                trimmed ? { new_password: trimmed } : { generate: true }
+                              );
+                              if (res?.temporary_password) {
+                                window.prompt(
+                                  `Temporary password for ${selectedUser.email} (copy and share securely):`,
+                                  res.temporary_password
+                                );
+                              } else {
+                                alert(res?.message || 'Password updated.');
+                              }
+                            } catch (err) {
+                              alert(err?.message || 'Failed to reset password.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          Reset Password
+                        </Button>
+                      </div>
                     </div>
                   </div>
 

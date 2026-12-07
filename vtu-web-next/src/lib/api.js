@@ -337,6 +337,24 @@ export async function adminDeleteUser(userId) {
   return apiFetch(`/admin/users/${userId}`, { method: 'DELETE' });
 }
 
+export async function adminResetUserPin(userId) {
+  return apiFetch(`/admin/users/${userId}/reset-pin`, { method: 'POST' });
+}
+
+export async function adminSetUserPin(userId, pin) {
+  return apiFetch(`/admin/users/${userId}/set-pin`, {
+    method: 'POST',
+    body: JSON.stringify({ pin }),
+  });
+}
+
+export async function adminResetUserPassword(userId, payload) {
+  return apiFetch(`/admin/users/${userId}/reset-password`, {
+    method: 'POST',
+    body: JSON.stringify(payload || { generate: true }),
+  });
+}
+
 export async function adminApproveDeveloper(userId) {
   return apiFetch(`/admin/developers/${userId}/approve`, { method: 'POST' });
 }
