@@ -80,6 +80,7 @@ export function CheckoutPinModal({
   onVerifiedPurchase,
 }) {
   const [pin, setPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [verifyingPin, setVerifyingPin] = useState(false);
   const [pinNotSet, setPinNotSet] = useState(false);
@@ -87,6 +88,7 @@ export function CheckoutPinModal({
   useEffect(() => {
     if (open) {
       setPin('');
+      setConfirmPin('');
       setPinError('');
       setPinNotSet(false);
     }
@@ -106,20 +108,34 @@ export function CheckoutPinModal({
 
     setVerifyingPin(true);
     setPinError('');
-    setPinNotSet(false);
     try {
-      await apiFetch('/security/pin/verify', {
-        method: 'POST',
-        body: JSON.stringify({ pin: cleanPin }),
-      });
+      if (pinNotSet) {
+        const cleanConfirm = confirmPin.replace(/\D/g, '').slice(0, 4);
+        if (cleanConfirm !== cleanPin) {
+          setPinError('PINs do not match. Enter the same 4-digit PIN twice.');
+          return;
+        }
+        await apiFetch('/security/pin/setup', {
+          method: 'POST',
+          body: JSON.stringify({ pin: cleanPin, confirm_pin: cleanConfirm }),
+        });
+      } else {
+        await apiFetch('/security/pin/verify', {
+          method: 'POST',
+          body: JSON.stringify({ pin: cleanPin }),
+        });
+      }
       onClose();
       setPin('');
+      setConfirmPin('');
+      setPinNotSet(false);
       await onVerifiedPurchase();
     } catch (err) {
       const msg = String(err?.message || '');
       if (err?.status === 404 || msg.toLowerCase().includes('not set')) {
         setPinNotSet(true);
-        setPinError('Transaction PIN is not set yet. Set your 4-digit PIN in Security first.');
+        setConfirmPin('');
+        setPinError('No transaction PIN set yet. Confirm your new 4-digit PIN below to create it and pay.');
       } else {
         setPinError(msg || 'Incorrect PIN, try again.');
       }
@@ -222,12 +238,36 @@ export function CheckoutPinModal({
                   />
                 </div>
 
+                {pinNotSet && (
+                  <div className="space-y-2">
+                    <label htmlFor="shared-checkout-confirm-pin" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Confirm New 4-Digit PIN
+                    </label>
+                    <Input
+                      id="shared-checkout-confirm-pin"
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={4}
+                      placeholder="••••"
+                      value={confirmPin}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+                        setConfirmPin(digits);
+                        if (pinError) setPinError('');
+                      }}
+                      disabled={verifyingPin || busy}
+                      className="h-13 rounded-2xl border-border bg-background text-center font-mono text-2xl font-extrabold tracking-[0.6em] focus-visible:border-primary focus-visible:ring-primary/30"
+                    />
+                  </div>
+                )}
+
                 {pinError && (
                   <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
                     <div>{pinError}</div>
                     {pinNotSet && (
-                      <Link href="/reset-pin" className="mt-1 inline-block font-bold underline">
-                        Set Transaction PIN →
+                      <Link href="/security" className="mt-1 inline-block font-bold underline">
+                        Or go to Security Settings →
                       </Link>
                     )}
                   </div>
@@ -235,17 +275,17 @@ export function CheckoutPinModal({
 
                 <Button
                   type="submit"
-                  disabled={pin.length !== 4 || verifyingPin || busy}
+                  disabled={pin.length !== 4 || (pinNotSet && confirmPin.length !== 4) || verifyingPin || busy}
                   className="h-12 w-full rounded-2xl bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary/90 active:scale-[0.98]"
                 >
                   {verifyingPin || busy ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {verifyingPin ? 'Verifying PIN...' : 'Processing...'}
+                      {verifyingPin ? (pinNotSet ? 'Saving PIN...' : 'Verifying PIN...') : 'Processing...'}
                     </>
                   ) : (
                     <>
-                      Confirm &amp; Pay ₦{formatMoney(numTotal)}
+                      {pinNotSet ? `Save PIN & Pay ₦${formatMoney(numTotal)}` : `Confirm & Pay ₦${formatMoney(numTotal)}`}
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </>
                   )}

@@ -97,6 +97,7 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
     phone_number: '',
     email: '',
     password: '',
+    pin: '',
     state: '',
     referral_code: ref,
   });
@@ -123,11 +124,18 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
     try {
       await warmBackend();
       if (isRegister) {
+        const cleanPin = String(form.pin || '').replace(/\D/g, '').slice(0, 4);
+        if (cleanPin.length !== 4) {
+          setError('Please enter a 4-digit transaction PIN.');
+          setLoading(false);
+          return;
+        }
         const data = await registerRequest({
           full_name: form.full_name.trim(),
           email: form.email || null,
           phone_number: form.phone_number || null,
           password: form.password,
+          pin: cleanPin,
           referral_code: form.referral_code || null,
         });
         const access = data?.access_token || data?.token;
@@ -301,6 +309,23 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
                     </button>
                   </InputField>
 
+                  {/* 4-Digit Transaction PIN */}
+                  <InputField label="4-Digit Transaction PIN" icon={<LockIcon />}>
+                    <input
+                      className={`${inputCls} tracking-[0.35em] font-mono`}
+                      value={form.pin}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))
+                      }
+                      placeholder="••••"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </InputField>
+
                   {/* Referral code */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -364,6 +389,23 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
                     >
                       {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
+                  </InputField>
+
+                  {/* 4-Digit Transaction PIN */}
+                  <InputField label="4-Digit Transaction PIN" icon={<LockIcon />}>
+                    <input
+                      className={`${inputCls} tracking-[0.35em] font-mono`}
+                      value={form.pin}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))
+                      }
+                      placeholder="••••"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      autoComplete="new-password"
+                      required
+                    />
                   </InputField>
 
                   {/* Trouble signing in */}
