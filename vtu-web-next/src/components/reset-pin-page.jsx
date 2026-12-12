@@ -7,7 +7,7 @@ import { ArrowRight, Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { resetPinRequest, warmBackend } from '@/lib/api';
+import { apiFetch, getToken, resetPinRequest, warmBackend } from '@/lib/api';
 import { getActiveBrand } from '@/lib/brand';
 
 function Field({ label, helper, children }) {
@@ -28,15 +28,19 @@ export function ResetPinPage() {
   const token = params.get('token') || '';
   
   const [loading, setLoading] = useState(false);
+  const [emailResetBusy, setEmailResetBusy] = useState(false);
   const [error, setError] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
   const [success, setSuccess] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const [showPin, setShowPin] = useState(false);
   const [showConfirmPin, setShowConfirmPin] = useState(false);
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
 
   useEffect(() => {
+    setHasSession(Boolean(getToken()));
     const id = window.setTimeout(() => setMounted(true), 20);
     return () => window.clearTimeout(id);
   }, []);
@@ -48,20 +52,50 @@ export function ResetPinPage() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!token) return setError('Invalid or missing reset token. Please request a new link.');
     if (!pin || pin.length !== 4) return setError('Please enter a 4-digit PIN.');
     if (pin !== confirmPin) return setError('PINs do not match.');
-    
+
     setError('');
+    setInfoMsg('');
     setLoading(true);
     try {
       await warmBackend();
-      await resetPinRequest(token, pin);
-      setSuccess(true);
+      if (token) {
+        await resetPinRequest(token, pin);
+        setSuccess(true);
+      } else if (getToken()) {
+        await apiFetch('/security/pin/setup', {
+          method: 'POST',
+          body: JSON.stringify({ pin, confirm_pin: confirmPin }),
+        });
+        setSuccess(true);
+      } else {
+        setError('Please sign in first or open the PIN reset link sent to your email.');
+      }
     } catch (err) {
-      setError(err?.message || 'Failed to reset transaction PIN. The link might be expired.');
+      const msg = String(err?.message || '');
+      if (!token && msg.toLowerCase().includes('already set')) {
+        setError('A transaction PIN is already set. Click "Send PIN Reset Link to Email" below to reset it.');
+      } else {
+        setError(msg || 'Failed to save transaction PIN. The link might be expired.');
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSendResetEmail = async () => {
+    setError('');
+    setInfoMsg('');
+    setEmailResetBusy(true);
+    try {
+      await warmBackend();
+      await apiFetch('/security/pin/reset-request', { method: 'POST' });
+      setInfoMsg('PIN reset link sent! Check your registered email inbox (and spam folder).');
+    } catch (err) {
+      setError(err?.message || 'Unable to send PIN reset email right now.');
+    } finally {
+      setEmailResetBusy(false);
     }
   };
 
@@ -155,6 +189,7 @@ export function ResetPinPage() {
                 </Field>
 
                 {error ? <div className="rounded-[10px] border border-rose-400/15 bg-rose-500/8 px-4 py-3 text-sm text-rose-200">{error}</div> : null}
+                {infoMsg ? <div className="rounded-[10px] border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{infoMsg}</div> : null}
 
                 <Button
                   className="h-[50px] w-full rounded-[8px] border border-primary/20 bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(249,115,22,0.12)] transition-all duration-200 hover:bg-primary/90 hover:shadow-[0_10px_20px_rgba(249,115,22,0.14)] active:scale-[0.98] active:shadow-[0_6px_14px_rgba(249,115,22,0.10)]"
@@ -162,9 +197,21 @@ export function ResetPinPage() {
                   disabled={loading}
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  Reset PIN
+                  {!token && hasSession ? 'Save / Set PIN' : 'Reset PIN'}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
+
+                {!token && hasSession ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleSendResetEmail}
+                    disabled={emailResetBusy}
+                    className="h-[44px] w-full rounded-[8px] text-xs font-semibold"
+                  >
+                    {emailResetBusy ? 'Sending email...' : 'Already have a PIN? Send Reset Link to Email'}
+                  </Button>
+                ) : null}
               </form>
             )}
           </CardContent>
