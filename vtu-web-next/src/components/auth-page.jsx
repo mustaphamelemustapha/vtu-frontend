@@ -391,23 +391,6 @@ export function AuthPage({ initialMode, refCode: presetRef }) {
                     </button>
                   </InputField>
 
-                  {/* 4-Digit Transaction PIN */}
-                  <InputField label="4-Digit Transaction PIN" icon={<LockIcon />}>
-                    <input
-                      className={`${inputCls} tracking-[0.35em] font-mono`}
-                      value={form.pin}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))
-                      }
-                      placeholder="••••"
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={4}
-                      autoComplete="new-password"
-                      required
-                    />
-                  </InputField>
-
                   {/* Trouble signing in */}
                   <div className="flex items-center justify-between text-[12px]">
                     <span className="text-muted-foreground">Trouble signing in?</span>
