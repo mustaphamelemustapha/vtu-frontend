@@ -7,7 +7,7 @@ import Button from "../components/ui/Button.jsx";
 const SUPPORT_CONTACTS = {
   customer_care_phone: "+2348141114647",
   tech_support_phone: "+2349124989418",
-  email: "mmtechglobe@gmail.com",
+  email: "support@meledata.ng",
   website: "/landing/",
   whatsapp_phone: "2348141114647",
 };

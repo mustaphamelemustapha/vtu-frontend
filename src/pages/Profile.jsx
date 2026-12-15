@@ -440,7 +440,7 @@ export default function Profile({ onLogout, onProfileUpdate, onToggleTheme }) {
             </div>
             <div className="form-grid">
               <div className="notice">
-                Need support? Email us at <a href="mailto:mmtechglobe@gmail.com">mmtechglobe@gmail.com</a>
+                Need support? Email us at <a href="mailto:support@meledata.ng">support@meledata.ng</a>
               </div>
               <a className="ghost legal-link-btn" href="/landing/terms.html" target="_blank" rel="noreferrer">Terms</a>
               <a className="ghost legal-link-btn" href="/landing/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
