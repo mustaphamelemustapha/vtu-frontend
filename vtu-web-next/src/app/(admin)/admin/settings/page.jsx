@@ -45,15 +45,37 @@ export default function AdminSettingsPage() {
   const [marginTypeInput, setMarginTypeInput] = useState('fixed');
   const [isSavingMargin, setIsSavingMargin] = useState(false);
 
+  // White-Label Remote Feature Flags (Super Admin)
+  const [brandFeatureList, setBrandFeatureList] = useState([]);
+  const [selectedBrandKey, setSelectedBrandKey] = useState('meledata');
+  const [newBrandKeyInput, setNewBrandKeyInput] = useState('');
+  const [savingBrandFeatures, setSavingBrandFeatures] = useState(false);
+  const [brandFeatureMsg, setBrandFeatureMsg] = useState('');
+
+  const FEATURE_LABELS = [
+    { key: 'enable_data', label: 'Buy Data' },
+    { key: 'enable_airtime', label: 'Airtime' },
+    { key: 'enable_electricity', label: 'Electricity' },
+    { key: 'enable_cable_tv', label: 'Cable TV' },
+    { key: 'enable_exam_pins', label: 'Exam PINs' },
+    { key: 'enable_wallet_transfer', label: 'P2P Wallet Transfer' },
+    { key: 'enable_referrals', label: 'Referrals' },
+    { key: 'enable_leaderboard', label: 'Leaderboard (Senior Men)' },
+    { key: 'enable_promos', label: 'Promos & Campaigns' },
+    { key: 'enable_agent_dashboard', label: 'Agent Dashboard' },
+    { key: 'enable_app_lock', label: 'App Lockscreen' },
+  ];
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [pricingRes, catalogRes, analyticsRes, togglesRes, commRes] = await Promise.allSettled([
+      const [pricingRes, catalogRes, analyticsRes, togglesRes, commRes, bfRes] = await Promise.allSettled([
         adminGetPricingRules(),
         apiFetch('/services/catalog'),
         adminGetAnalytics(),
         adminGetServiceToggles(),
         adminGetCommissionSettings(),
+        apiFetch('/admin/brand-features'),
       ]);
       if (pricingRes.status === 'fulfilled') setPricingRules(Array.isArray(pricingRes.value?.items) ? pricingRes.value.items : []);
       if (catalogRes.status === 'fulfilled') setCatalog(catalogRes.value || {});
@@ -68,10 +90,68 @@ export default function AdminSettingsPage() {
           enable_agent_data_commission: val.enable_agent_data_commission ?? true,
         });
       }
+      if (bfRes.status === 'fulfilled' && Array.isArray(bfRes.value?.brands)) {
+        setBrandFeatureList(bfRes.value.brands);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const currentBrandRecord = brandFeatureList.find((b) => b.brand_key === selectedBrandKey) || {
+    brand_key: selectedBrandKey,
+    features: Object.fromEntries(FEATURE_LABELS.map((f) => [f.key, true])),
+  };
+
+  const handleToggleBrandFeature = (featureKey) => {
+    setBrandFeatureList((prev) => {
+      const exists = prev.some((b) => b.brand_key === selectedBrandKey);
+      const base = exists
+        ? prev
+        : [...prev, { brand_key: selectedBrandKey, features: Object.fromEntries(FEATURE_LABELS.map((f) => [f.key, true])) }];
+      return base.map((b) =>
+        b.brand_key === selectedBrandKey
+          ? { ...b, features: { ...(b.features || {}), [featureKey]: !(b.features?.[featureKey] ?? true) } }
+          : b
+      );
+    });
+  };
+
+  const handleSaveBrandFeatures = async () => {
+    setSavingBrandFeatures(true);
+    setBrandFeatureMsg('');
+    try {
+      const res = await apiFetch(`/admin/brand-features/${encodeURIComponent(selectedBrandKey)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features: currentBrandRecord.features || {} }),
+      });
+      setBrandFeatureList((prev) => {
+        const exists = prev.some((b) => b.brand_key === selectedBrandKey);
+        if (!exists) return [...prev, { brand_key: res.brand_key, features: res.features }];
+        return prev.map((b) => (b.brand_key === selectedBrandKey ? { ...b, features: res.features } : b));
+      });
+      setBrandFeatureMsg(`Saved live feature flags for "${selectedBrandKey}"!`);
+      setTimeout(() => setBrandFeatureMsg(''), 4000);
+    } catch (err) {
+      alert(err?.message || 'Failed to save brand feature flags');
+    } finally {
+      setSavingBrandFeatures(false);
+    }
+  };
+
+  const handleAddBrandKey = () => {
+    const clean = newBrandKeyInput.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    if (!clean) return;
+    if (!brandFeatureList.some((b) => b.brand_key === clean)) {
+      setBrandFeatureList((prev) => [
+        ...prev,
+        { brand_key: clean, features: Object.fromEntries(FEATURE_LABELS.map((f) => [f.key, true])) },
+      ]);
+    }
+    setSelectedBrandKey(clean);
+    setNewBrandKeyInput('');
+  };
 
   const handleSaveCommission = async () => {
     setSavingCommission(true);
@@ -636,7 +716,7 @@ export default function AdminSettingsPage() {
             <CardContent className="p-5 space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Support Email</label>
-                <Input value="mmtechglobe@gmail.com" readOnly className="h-11 rounded-xl bg-background/50 font-semibold" />
+                <Input value={getActiveBrand().supportEmail} readOnly className="h-11 rounded-xl bg-background/50 font-semibold" />
               </div>
               <div className="rounded-2xl border border-amber-300/80 bg-amber-50/70 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100 flex items-start gap-3 shadow-sm">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -646,6 +726,78 @@ export default function AdminSettingsPage() {
           </Card>
         </motion.div>
       </div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.45 }}>
+        <Card className="border-border/50 bg-card/50 backdrop-blur-xl shadow-sm rounded-3xl overflow-hidden">
+          <CardHeader className="border-b border-border/50 bg-secondary/20 pb-4 pt-5 px-5">
+            <CardTitle className="text-lg">White-Label App Feature Controls (Live)</CardTitle>
+            <CardDescription className="mt-1">
+              Enable or disable modules per client app in real time without rebuilding or re-submitting to Play Store / App Store.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5 space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {brandFeatureList.map((b) => (
+                <Button
+                  key={b.brand_key}
+                  type="button"
+                  size="sm"
+                  variant={selectedBrandKey === b.brand_key ? 'default' : 'outline'}
+                  onClick={() => setSelectedBrandKey(b.brand_key)}
+                  className="rounded-xl capitalize"
+                >
+                  {b.brand_key}
+                </Button>
+              ))}
+              <div className="flex items-center gap-2 ml-auto">
+                <Input
+                  placeholder="New client key (e.g. client_a)"
+                  value={newBrandKeyInput}
+                  onChange={(e) => setNewBrandKeyInput(e.target.value)}
+                  className="h-9 w-48 rounded-xl text-xs"
+                />
+                <Button type="button" size="sm" variant="secondary" onClick={handleAddBrandKey} className="rounded-xl">
+                  <Plus className="h-3.5 w-3.5 mr-1" /> Add App
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {FEATURE_LABELS.map((f) => {
+                const enabled = currentBrandRecord.features?.[f.key] ?? true;
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => handleToggleBrandFeature(f.key)}
+                    className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${
+                      enabled
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-foreground'
+                        : 'border-border/60 bg-background/40 text-muted-foreground'
+                    }`}
+                  >
+                    <span className="text-sm font-semibold">{f.label}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        enabled ? 'bg-emerald-500 text-white' : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {enabled ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="text-xs text-emerald-500 font-semibold">{brandFeatureMsg}</div>
+              <Button type="button" onClick={handleSaveBrandFeatures} disabled={savingBrandFeatures} className="rounded-xl">
+                {savingBrandFeatures ? 'Saving...' : `Save Features for ${selectedBrandKey}`}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.5 }}>
         <Card className="border-border/50 bg-card/50 backdrop-blur-xl shadow-sm rounded-3xl overflow-hidden">

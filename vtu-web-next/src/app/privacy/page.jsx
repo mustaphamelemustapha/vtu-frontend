@@ -1,4 +1,6 @@
 import React from 'react';
+import { headers } from 'next/headers';
+import { getBrandForHost } from '@/lib/brand';
 
 export const metadata = {
   title: 'Privacy Policy | KULLOMA DATA & MMTECHGLOBE',
@@ -6,6 +8,7 @@ export const metadata = {
 };
 
 export default function PrivacyPolicy() {
+  const brand = getBrandForHost(headers().get('host') || '');
   return (
     <main className="max-w-4xl mx-auto px-6 py-12 font-sans text-slate-800 dark:text-slate-200">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6 mb-8">
@@ -121,7 +124,7 @@ export default function PrivacyPolicy() {
           <p>
             <strong>Option B: Online / Email Request</strong><br />
             If you no longer have access to the mobile application, you can submit an account deletion request by emailing 
-            us at <a href="mailto:mmtechglobe@gmail.com" className="text-blue-600 dark:text-blue-400 font-semibold underline">mmtechglobe@gmail.com</a> with 
+            us at <a href={`mailto:${brand.supportEmail}`} className="text-blue-600 dark:text-blue-400 font-semibold underline">{brand.supportEmail}</a> with 
             the subject line <em>&quot;Account Deletion Request&quot;</em> and your registered phone number. Requests are processed within 24 to 48 hours.
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
@@ -153,7 +156,7 @@ export default function PrivacyPolicy() {
         </p>
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-900 text-sm space-y-1">
           <div><strong>Publisher &amp; Operator:</strong> MMTECHGLOBE (CAC Certified)</div>
-          <div><strong>Support Email:</strong> <a href="mailto:mmtechglobe@gmail.com" className="text-blue-600 dark:text-blue-400 underline">mmtechglobe@gmail.com</a></div>
+          <div><strong>Support Email:</strong> <a href={`mailto:${brand.supportEmail}`} className="text-blue-600 dark:text-blue-400 underline">{brand.supportEmail}</a></div>
           <div><strong>Direct Support Line / WhatsApp:</strong> +234 814 111 4647</div>
           <div><strong>Official Website:</strong> <a href="https://meledata.ng" className="text-blue-600 dark:text-blue-400 underline">https://meledata.ng</a></div>
           <div><strong>Jurisdiction:</strong> Federal Republic of Nigeria</div>

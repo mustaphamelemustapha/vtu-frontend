@@ -24,7 +24,7 @@ export const BRANDS = {
     description: 'Fast, reliable VTU payments for data, airtime, wallet funding, and everyday utility services.',
     domain: 'meledata.ng',
     url: 'https://meledata.ng',
-    supportEmail: 'mmtechglobe@gmail.com',
+    supportEmail: 'support@meledata.ng',
     supportPhone: '+234 814 111 4647',
     whatsappLink: 'https://wa.me/2348141114647',
     logo: '/brand/meledata-logo.png',
@@ -59,6 +59,14 @@ export const BRANDS = {
  * Resolves the active brand either from client hostname or SSR environment.
  * Defaults to MELE DATA.
  */
+export function getBrandForHost(rawHost = '') {
+  const host = String(rawHost || '').toLowerCase();
+  if (host.includes('kulloma')) return BRANDS.kullomaData;
+  if (host.includes('mzdata')) return BRANDS.mzData;
+  if (host.includes('meledata') || host.includes('axisvtu')) return BRANDS.meleData;
+  return getActiveBrand();
+}
+
 export function getActiveBrand() {
   if (typeof window !== 'undefined' && window.location?.hostname) {
     const host = window.location.hostname.toLowerCase();

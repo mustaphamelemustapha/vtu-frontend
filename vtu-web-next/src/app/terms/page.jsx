@@ -1,4 +1,6 @@
 import React from 'react';
+import { headers } from 'next/headers';
+import { getBrandForHost } from '@/lib/brand';
 
 export const metadata = {
   title: 'Terms & Conditions | KULLOMA DATA & MMTECHGLOBE',
@@ -6,6 +8,7 @@ export const metadata = {
 };
 
 export default function TermsAndConditions() {
+  const brand = getBrandForHost(headers().get('host') || '');
   return (
     <main className="max-w-4xl mx-auto px-6 py-12 font-sans text-slate-800 dark:text-slate-200">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6 mb-8">
@@ -128,7 +131,7 @@ export default function TermsAndConditions() {
         </p>
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-900 text-sm space-y-1">
           <div><strong>Operator:</strong> MMTECHGLOBE</div>
-          <div><strong>Support Email:</strong> <a href="mailto:mmtechglobe@gmail.com" className="text-blue-600 dark:text-blue-400 underline">mmtechglobe@gmail.com</a></div>
+          <div><strong>Support Email:</strong> <a href={`mailto:${brand.supportEmail}`} className="text-blue-600 dark:text-blue-400 underline">{brand.supportEmail}</a></div>
           <div><strong>WhatsApp Desk:</strong> +234 814 111 4647</div>
           <div><strong>Live Web Portal:</strong> <a href="https://meledata.ng" className="text-blue-600 dark:text-blue-400 underline">https://meledata.ng</a></div>
         </div>
