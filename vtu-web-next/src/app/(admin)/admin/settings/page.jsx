@@ -52,6 +52,18 @@ export default function AdminSettingsPage() {
   const [savingBrandFeatures, setSavingBrandFeatures] = useState(false);
   const [brandFeatureMsg, setBrandFeatureMsg] = useState('');
 
+  // Support & Social Links (Live without app rebuild)
+  const [socialSettings, setSocialSettings] = useState({
+    support_whatsapp: '',
+    support_phone: '',
+    support_email: '',
+    whatsapp_channel_url: '',
+    instagram_url: '',
+    tiktok_url: '',
+  });
+  const [savingSocials, setSavingSocials] = useState(false);
+  const [socialMsg, setSocialMsg] = useState('');
+
   const FEATURE_LABELS = [
     { key: 'enable_data', label: 'Buy Data' },
     { key: 'enable_airtime', label: 'Airtime' },
@@ -69,13 +81,14 @@ export default function AdminSettingsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [pricingRes, catalogRes, analyticsRes, togglesRes, commRes, bfRes] = await Promise.allSettled([
+      const [pricingRes, catalogRes, analyticsRes, togglesRes, commRes, bfRes, sysRes] = await Promise.allSettled([
         adminGetPricingRules(),
         apiFetch('/services/catalog'),
         adminGetAnalytics(),
         adminGetServiceToggles(),
         adminGetCommissionSettings(),
         apiFetch('/admin/brand-features'),
+        apiFetch('/admin/settings/'),
       ]);
       if (pricingRes.status === 'fulfilled') setPricingRules(Array.isArray(pricingRes.value?.items) ? pricingRes.value.items : []);
       if (catalogRes.status === 'fulfilled') setCatalog(catalogRes.value || {});
@@ -92,6 +105,17 @@ export default function AdminSettingsPage() {
       }
       if (bfRes.status === 'fulfilled' && Array.isArray(bfRes.value?.brands)) {
         setBrandFeatureList(bfRes.value.brands);
+      }
+      if (sysRes.status === 'fulfilled' && sysRes.value) {
+        const s = sysRes.value;
+        setSocialSettings({
+          support_whatsapp: s.support_whatsapp || '',
+          support_phone: s.support_phone || '',
+          support_email: s.support_email || '',
+          whatsapp_channel_url: s.whatsapp_channel_url || '',
+          instagram_url: s.instagram_url || '',
+          tiktok_url: s.tiktok_url || '',
+        });
       }
     } finally {
       setLoading(false);
@@ -137,6 +161,24 @@ export default function AdminSettingsPage() {
       alert(err?.message || 'Failed to save brand feature flags');
     } finally {
       setSavingBrandFeatures(false);
+    }
+  };
+
+  const handleSaveSocials = async () => {
+    setSavingSocials(true);
+    setSocialMsg('');
+    try {
+      await apiFetch('/admin/settings/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(socialSettings),
+      });
+      setSocialMsg('Support & social links updated live!');
+      setTimeout(() => setSocialMsg(''), 4000);
+    } catch (err) {
+      alert(err?.message || 'Failed to save support & social links');
+    } finally {
+      setSavingSocials(false);
     }
   };
 
@@ -793,6 +835,81 @@ export default function AdminSettingsPage() {
               <div className="text-xs text-emerald-500 font-semibold">{brandFeatureMsg}</div>
               <Button type="button" onClick={handleSaveBrandFeatures} disabled={savingBrandFeatures} className="rounded-xl">
                 {savingBrandFeatures ? 'Saving...' : `Save Features for ${selectedBrandKey}`}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.45 }}>
+        <Card className="border-border/50 bg-card/50 backdrop-blur-xl shadow-sm rounded-3xl overflow-hidden">
+          <CardHeader className="border-b border-border/50 bg-secondary/20 pb-4 pt-5 px-5">
+            <CardTitle className="text-lg">Support & Social Media Links (Live)</CardTitle>
+            <CardDescription className="mt-1">
+              Update your WhatsApp Channel, Instagram, TikTok, and support contacts instantly — no app store rebuild required.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">WhatsApp Channel URL</label>
+                <Input
+                  placeholder="https://whatsapp.com/channel/..."
+                  value={socialSettings.whatsapp_channel_url}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, whatsapp_channel_url: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instagram URL</label>
+                <Input
+                  placeholder="https://instagram.com/..."
+                  value={socialSettings.instagram_url}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, instagram_url: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">TikTok URL</label>
+                <Input
+                  placeholder="https://tiktok.com/@..."
+                  value={socialSettings.tiktok_url}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, tiktok_url: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Support Email</label>
+                <Input
+                  placeholder="support@yourdomain.com"
+                  value={socialSettings.support_email}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, support_email: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Support WhatsApp Number</label>
+                <Input
+                  placeholder="2348012345678"
+                  value={socialSettings.support_whatsapp}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, support_whatsapp: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Support Phone Number</label>
+                <Input
+                  placeholder="08012345678"
+                  value={socialSettings.support_phone}
+                  onChange={(e) => setSocialSettings((p) => ({ ...p, support_phone: e.target.value }))}
+                  className="h-11 rounded-xl bg-background/50"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="text-xs text-emerald-500 font-semibold">{socialMsg}</div>
+              <Button type="button" onClick={handleSaveSocials} disabled={savingSocials} className="rounded-xl">
+                {savingSocials ? 'Saving...' : 'Save Support & Social Links'}
               </Button>
             </div>
           </CardContent>
