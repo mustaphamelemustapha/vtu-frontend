@@ -76,6 +76,7 @@ export default function AdminSettingsPage() {
     { key: 'enable_promos', label: 'Promos & Campaigns' },
     { key: 'enable_agent_dashboard', label: 'Agent Dashboard' },
     { key: 'enable_app_lock', label: 'App Lockscreen' },
+    { key: 'enable_opay_fund', label: 'Pay with OPay' },
   ];
 
   const load = useCallback(async () => {
