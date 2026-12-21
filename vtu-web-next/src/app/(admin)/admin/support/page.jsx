@@ -192,7 +192,7 @@ export default function AdminSupportPage() {
       setPushImageUrl('');
       alert(res?.message || 'Push notification sent successfully!');
     } catch (e) {
-      alert('Failed to send push notification.');
+      alert(e?.message || 'Failed to send push notification.');
     } finally {
       setIsSendingPush(false);
     }
