@@ -278,7 +278,7 @@ export default function AdminSettingsPage() {
           ...homeAdverts,
           { id: `adv_${Date.now()}`, image_url: up.image_url, action_url: '' },
         ];
-        await apiFetch('/admin/settings/', {
+        await apiFetch('/admin/settings/home-adverts', {
           method: 'PUT',
           body: JSON.stringify({ home_adverts_json: JSON.stringify(next) }),
         });
@@ -297,7 +297,7 @@ export default function AdminSettingsPage() {
   const handleRemoveAdvert = async (id) => {
     const next = homeAdverts.filter((a) => a.id !== id);
     try {
-      await apiFetch('/admin/settings/', {
+      await apiFetch('/admin/settings/home-adverts', {
         method: 'PUT',
         body: JSON.stringify({ home_adverts_json: JSON.stringify(next) }),
       });
