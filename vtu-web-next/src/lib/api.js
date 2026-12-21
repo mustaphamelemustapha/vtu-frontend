@@ -390,6 +390,23 @@ export async function adminCreatePromo(payload) {
   });
 }
 
+export async function adminListPromos() {
+  return apiFetch('/promos/admin/list');
+}
+
+export async function adminTogglePromo(promoId, isActive) {
+  return apiFetch(`/promos/admin/${promoId}/toggle`, {
+    method: 'PATCH',
+    body: JSON.stringify(isActive === undefined ? {} : { is_active: isActive }),
+  });
+}
+
+export async function adminDeletePromo(promoId) {
+  return apiFetch(`/promos/admin/${promoId}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function adminGetPricingRules() {
   return apiFetch('/admin/pricing');
 }
