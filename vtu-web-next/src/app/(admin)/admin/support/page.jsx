@@ -47,6 +47,8 @@ export default function AdminSupportPage() {
   const [newIsActive, setNewIsActive] = useState(true);
   const [newStartsAt, setNewStartsAt] = useState('');
   const [newEndsAt, setNewEndsAt] = useState('');
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [isUploadingBroadcastImage, setIsUploadingBroadcastImage] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   // Send Push Notification Modal State
@@ -124,6 +126,7 @@ export default function AdminSupportPage() {
         message: newMessage.trim(),
         level: newLevel,
         is_active: newIsActive,
+        image_url: newImageUrl || null,
         brand: activeBrand?.key || 'all',
       };
       if (newStartsAt) {
@@ -141,12 +144,32 @@ export default function AdminSupportPage() {
       setNewIsActive(true);
       setNewStartsAt('');
       setNewEndsAt('');
+      setNewImageUrl('');
       setShowCreateModal(false);
       await load();
     } catch (e) {
       alert('Failed to save announcement.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleBroadcastImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingBroadcastImage(true);
+    try {
+      const res = await adminUploadBroadcastImage(file);
+      if (res?.image_url) {
+        setNewImageUrl(res.image_url);
+      } else {
+        alert('Upload failed: No image URL returned');
+      }
+    } catch (err) {
+      alert(err.message || 'Image upload failed');
+    } finally {
+      setIsUploadingBroadcastImage(false);
+      e.target.value = '';
     }
   };
 
@@ -464,6 +487,38 @@ export default function AdminSupportPage() {
                           className="h-11 rounded-xl bg-secondary/30"
                         />
                       </div>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notification Image (Optional)</label>
+                      <div className="flex items-center gap-3">
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-input bg-secondary/30 px-4 py-2.5 text-xs font-semibold hover:bg-secondary/50">
+                          {isUploadingBroadcastImage ? 'Uploading...' : 'Upload Image'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={isUploadingBroadcastImage || isSaving}
+                            onChange={handleBroadcastImageUpload}
+                          />
+                        </label>
+                        {newImageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setNewImageUrl('')}
+                            className="text-xs font-semibold text-red-500 hover:underline"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      {newImageUrl && (
+                        <img
+                          src={newImageUrl}
+                          alt="Broadcast preview"
+                          className="mt-2 h-28 w-full rounded-xl border border-border/60 object-cover"
+                        />
+                      )}
                     </div>
                   </CardContent>
                   <div className="flex justify-end gap-3 p-6 border-t border-border/50 bg-secondary/10 rounded-b-3xl">
