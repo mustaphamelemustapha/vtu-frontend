@@ -63,6 +63,9 @@ export default function AdminSettingsPage() {
   });
   const [savingSocials, setSavingSocials] = useState(false);
   const [socialMsg, setSocialMsg] = useState('');
+  const [homeAdverts, setHomeAdverts] = useState([]);
+  const [uploadingAdvert, setUploadingAdvert] = useState(false);
+  const [advertMsg, setAdvertMsg] = useState('');
 
   const FEATURE_LABELS = [
     { key: 'enable_data', label: 'Buy Data' },
@@ -117,6 +120,12 @@ export default function AdminSettingsPage() {
           instagram_url: s.instagram_url || '',
           tiktok_url: s.tiktok_url || '',
         });
+        try {
+          const parsed = s.home_adverts_json ? JSON.parse(s.home_adverts_json) : [];
+          setHomeAdverts(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          setHomeAdverts([]);
+        }
       }
     } finally {
       setLoading(false);
@@ -249,6 +258,54 @@ export default function AdminSettingsPage() {
       alert(err?.message || 'Failed to reconcile welcome bonuses');
     } finally {
       setReconcilingWelcome(false);
+    }
+  };
+
+  const handleUploadAdvert = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAdvert(true);
+    setAdvertMsg('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const up = await apiFetch('/admin/settings/home-adverts/upload', {
+        method: 'POST',
+        body: fd,
+      });
+      if (up?.image_url) {
+        const next = [
+          ...homeAdverts,
+          { id: `adv_${Date.now()}`, image_url: up.image_url, action_url: '' },
+        ];
+        await apiFetch('/admin/settings/', {
+          method: 'PUT',
+          body: JSON.stringify({ home_adverts_json: JSON.stringify(next) }),
+        });
+        setHomeAdverts(next);
+        setAdvertMsg('Advert image added to Homepage slider!');
+        setTimeout(() => setAdvertMsg(''), 4000);
+      }
+    } catch (err) {
+      alert(err?.message || 'Failed to upload advert image');
+    } finally {
+      setUploadingAdvert(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveAdvert = async (id) => {
+    const next = homeAdverts.filter((a) => a.id !== id);
+    try {
+      await apiFetch('/admin/settings/', {
+        method: 'PUT',
+        body: JSON.stringify({ home_adverts_json: JSON.stringify(next) }),
+      });
+      setHomeAdverts(next);
+      setAdvertMsg('Advert image removed.');
+      setTimeout(() => setAdvertMsg(''), 3000);
+    } catch (err) {
+      alert(err?.message || 'Failed to remove advert');
     }
   };
 
@@ -913,6 +970,50 @@ export default function AdminSettingsPage() {
                 {savingSocials ? 'Saving...' : 'Save Support & Social Links'}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.47 }}>
+        <Card className="border-border/50 bg-card/60 backdrop-blur-xl shadow-sm">
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <CardTitle>Homepage Advert Slider Images</CardTitle>
+                <CardDescription>
+                  Upload images that slide automatically on the app Home page (separate from announcements and push notifications).
+                </CardDescription>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90">
+                <Plus className="h-4 w-4" />
+                {uploadingAdvert ? 'Uploading...' : 'Add Advert Image'}
+                <input type="file" accept="image/*" className="hidden" disabled={uploadingAdvert} onChange={handleUploadAdvert} />
+              </label>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {advertMsg && <div className="mb-3 text-xs font-semibold text-emerald-500">{advertMsg}</div>}
+            {homeAdverts.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+                No advert images yet. Upload an image above to show an animated slider on the app Home page.
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {homeAdverts.map((adv) => (
+                  <div key={adv.id} className="group relative overflow-hidden rounded-2xl border border-border/60 bg-background/50">
+                    <img src={adv.image_url} alt="Home advert" className="h-36 w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAdvert(adv.id)}
+                      className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-red-600/90 text-white shadow hover:bg-red-700"
+                      title="Remove advert"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </motion.div>
