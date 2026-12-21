@@ -92,7 +92,7 @@ export default function AdminSettingsPage() {
         adminGetServiceToggles(),
         adminGetCommissionSettings(),
         apiFetch('/admin/brand-features'),
-        apiFetch('/admin/settings/'),
+        apiFetch('/admin/settings/system'),
       ]);
       if (pricingRes.status === 'fulfilled') setPricingRules(Array.isArray(pricingRes.value?.items) ? pricingRes.value.items : []);
       if (catalogRes.status === 'fulfilled') setCatalog(catalogRes.value || {});
@@ -178,7 +178,7 @@ export default function AdminSettingsPage() {
     setSavingSocials(true);
     setSocialMsg('');
     try {
-      await apiFetch('/admin/settings/', {
+      await apiFetch('/admin/settings/system', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(socialSettings),
