@@ -143,6 +143,7 @@ export default function AdminDataPlansPage() {
     const defaults = [
       { identifier: 'telecom_abode', name: 'Telecom Abode' },
       { identifier: 'smeplug', name: 'SMEPlug' },
+      { identifier: 'simplug', name: 'SIMPlug (Cloud Hosting)' },
       { identifier: 'amigo', name: 'Amigo' },
       { identifier: 'clubkonnect', name: 'ClubKonnect' },
       { identifier: 'autosync', name: 'Autosync' },
