@@ -49,6 +49,8 @@ export default function AdminDataPlansPage() {
   const [promoActiveInput, setPromoActiveInput] = useState(false);
   const [promoOldPriceInput, setPromoOldPriceInput] = useState('');
   const [promoLabelInput, setPromoLabelInput] = useState('');
+  const [providerInput, setProviderInput] = useState('');
+  const [providerPlanIdInput, setProviderPlanIdInput] = useState('');
   const [fallbackProviderInput, setFallbackProviderInput] = useState('');
   const [fallbackPlanIdInput, setFallbackPlanIdInput] = useState('');
   const [dispatchCountInput, setDispatchCountInput] = useState('1');
@@ -141,6 +143,7 @@ export default function AdminDataPlansPage() {
   const providerOptions = useMemo(() => {
     const list = [...integratedProviders];
     const defaults = [
+      { identifier: 'switch', name: 'Central VTU Switch' },
       { identifier: 'telecom_abode', name: 'Telecom Abode' },
       { identifier: 'smeplug', name: 'SMEPlug' },
       { identifier: 'simplug', name: 'SIMPlug (Cloud Hosting)' },
@@ -271,6 +274,8 @@ export default function AdminDataPlansPage() {
     setPromoActiveInput(plan.promo_active ?? false);
     setPromoOldPriceInput(plan.promo_old_price !== null ? String(plan.promo_old_price) : '');
     setPromoLabelInput(plan.promo_label || '');
+    setProviderInput(plan.provider || 'smeplug');
+    setProviderPlanIdInput(plan.provider_plan_id || '');
     setFallbackProviderInput(plan.fallback_provider || 'none');
     setFallbackPlanIdInput(plan.fallback_provider_plan_id || '');
     setDispatchCountInput(plan.dispatch_count ? String(plan.dispatch_count) : '1');
@@ -331,6 +336,13 @@ export default function AdminDataPlansPage() {
         payload.clear_promo_label = true;
       } else {
         payload.promo_label = promoLabelVal;
+      }
+
+      if (providerInput.trim()) {
+        payload.provider = providerInput.trim().toLowerCase();
+      }
+      if (providerPlanIdInput.trim()) {
+        payload.provider_plan_id = providerPlanIdInput.trim();
       }
       
       const fbProvVal = fallbackProviderInput.trim();
@@ -787,6 +799,38 @@ export default function AdminDataPlansPage() {
                       className="h-11 rounded-xl bg-secondary/30"
                     />
                     <p className="text-[11px] text-muted-foreground leading-relaxed">Overrides price for developers using your API.</p>
+                  </div>
+                </div>
+
+                <div className="border-t border-border/50 pt-5 space-y-4">
+                  <div className="grid grid-cols-2 gap-5">
+                    <div className="space-y-3">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Primary Provider</label>
+                      <select
+                        className="w-full h-11 px-3 rounded-xl bg-secondary/30 border border-input focus:ring-1 focus:ring-brand"
+                        value={providerInput}
+                        onChange={(e) => setProviderInput(e.target.value)}
+                        disabled={isSavingPlan}
+                      >
+                        {providerOptions.map((p) => (
+                          <option key={p.id || p.identifier} value={p.identifier}>
+                            {p.name || p.identifier} ({p.identifier}){p.is_active ? ' — Active' : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">Set to &ldquo;switch&rdquo; to route via Central VTU Switch.</p>
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Primary Provider Plan ID</label>
+                      <Input
+                        placeholder="e.g. MTN_1GB_SME or 1001"
+                        value={providerPlanIdInput}
+                        onChange={(e) => setProviderPlanIdInput(e.target.value)}
+                        disabled={isSavingPlan}
+                        className="h-11 rounded-xl bg-secondary/30"
+                      />
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">For Switch, match the Switch internal plan_code.</p>
+                    </div>
                   </div>
                 </div>
 
