@@ -718,7 +718,7 @@ export default function AdminDataPlansPage() {
                       className="h-11 rounded-xl bg-secondary/30"
                     />
                     <div className="flex flex-wrap gap-1.5">
-                      {['SME', 'SME2', 'Corporate', 'Gifting', 'Awoof', 'Weekly', 'Daily', 'Monthly'].map((cat) => {
+                      {['SME', 'SME2', 'Corporate', 'Gifting', 'Awoof'].map((cat) => {
                         const parts = dataTypeInput.split(',').map((s) => s.trim()).filter(Boolean);
                         const active = parts.some((p) => p.toLowerCase() === cat.toLowerCase());
                         return (
@@ -1093,7 +1093,7 @@ export default function AdminDataPlansPage() {
                         className="h-11 rounded-xl bg-secondary/30"
                       />
                       <div className="flex flex-wrap gap-1.5">
-                        {['SME', 'SME2', 'Corporate', 'Gifting', 'Awoof', 'Weekly', 'Daily', 'Monthly'].map((cat) => (
+                        {['SME', 'SME2', 'Corporate', 'Gifting', 'Awoof'].map((cat) => (
                           <button
                             key={cat}
                             type="button"
