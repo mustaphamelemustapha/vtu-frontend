@@ -710,19 +710,39 @@ export default function AdminDataPlansPage() {
                   </div>
                   <div className="space-y-3">
                     <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Data Type Category</label>
-                    <select
-                      className="w-full h-11 px-3 rounded-xl bg-secondary/30 border border-input focus:ring-1 focus:ring-brand"
+                    <Input
+                      placeholder="e.g. SME, Corporate, Weekly"
                       value={dataTypeInput}
                       onChange={(e) => setDataTypeInput(e.target.value)}
                       disabled={isSavingPlan}
-                    >
-                      <option value="">None / Uncategorized</option>
-                      <option value="SME">SME</option>
-                      <option value="SME2">SME2</option>
-                      <option value="GIFTING">GIFTING</option>
-                      <option value="CORPORATE GIFTING">CORPORATE GIFTING</option>
-                      <option value="AWOOF DATA">AWOOF DATA</option>
-                    </select>
+                      className="h-11 rounded-xl bg-secondary/30"
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {['SME', 'Corporate', 'Gifting', 'Awoof', 'Weekly', 'Daily', 'Monthly'].map((cat) => {
+                        const parts = dataTypeInput.split(',').map((s) => s.trim()).filter(Boolean);
+                        const active = parts.some((p) => p.toLowerCase() === cat.toLowerCase());
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            disabled={isSavingPlan}
+                            onClick={() => {
+                              const next = active
+                                ? parts.filter((p) => p.toLowerCase() !== cat.toLowerCase())
+                                : [...parts, cat];
+                              setDataTypeInput(next.join(', '));
+                            }}
+                            className={`rounded-lg px-2 py-0.5 text-[10px] font-medium border transition ${
+                              active
+                                ? 'border-brand bg-brand/15 text-brand'
+                                : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
