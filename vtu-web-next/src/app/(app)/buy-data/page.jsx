@@ -110,27 +110,26 @@ const NETWORK_BALANCE_CODES = {
 function getPlanCategories(plan) {
   const cats = new Set();
   const rawTypes = String(plan?.data_type || '')
-    .split(',')
+    .split(/[,/]/)
     .map((s) => s.trim())
     .filter(Boolean);
   for (const tag of rawTypes) {
     const low = tag.toLowerCase();
-    if (low === 'sme') cats.add('SME');
+    if (low === 'sme2') cats.add('SME2');
+    else if (low === 'sme') cats.add('SME');
     else if (low.includes('corp') || low === 'cg' || low === 'c.g') cats.add('Corporate');
     else if (low.includes('gift')) cats.add('Gifting');
-    else if (low.includes('week')) cats.add('Weekly');
-    else if (low.includes('day') || low === 'daily') cats.add('Daily');
-    else if (low.includes('month')) cats.add('Monthly');
-    else cats.add(tag);
+    else if (low.includes('awoof')) cats.add('Awoof');
   }
 
-  const text = `${plan?.plan_name || ''} ${plan?.data_type || ''} ${plan?.validity || ''}`.toLowerCase();
-  if (text.includes('sme')) cats.add('SME');
-  if (text.includes('corp') || text.includes('cg') || text.includes('c.g')) cats.add('Corporate');
-  if (text.includes('gift')) cats.add('Gifting');
-  if (text.includes('week') || text.includes('7 day') || text.includes('7d')) cats.add('Weekly');
-  if (text.includes('day') || text.includes('daily') || text.includes('1d') || text.includes('2d')) cats.add('Daily');
-  if (text.includes('month') || text.includes('30')) cats.add('Monthly');
+  if (cats.size === 0) {
+    const text = `${plan?.plan_name || ''}`.toLowerCase();
+    if (text.includes('sme2')) cats.add('SME2');
+    else if (text.includes('sme')) cats.add('SME');
+    if (text.includes('corp') || text.includes('cg') || text.includes('c.g')) cats.add('Corporate');
+    if (text.includes('gift')) cats.add('Gifting');
+    if (text.includes('awoof')) cats.add('Awoof');
+  }
   if (cats.size === 0) cats.add('Other');
   return Array.from(cats);
 }
