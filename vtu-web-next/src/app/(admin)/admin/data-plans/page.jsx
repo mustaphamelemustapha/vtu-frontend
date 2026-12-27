@@ -165,6 +165,7 @@ export default function AdminDataPlansPage() {
     network: 'mtn',
     plan_code: '',
     plan_name: '',
+    data_type: '',
     data_size: '',
     validity: '30 Days',
     base_price: '',
@@ -215,6 +216,7 @@ export default function AdminDataPlansPage() {
       const { adminCreateDataPlan } = await import('@/lib/api');
       const payload = {
         ...newPlan,
+        data_type: newPlan.data_type ? newPlan.data_type.trim() : null,
         display_price: newPlan.user_price ? parseFloat(newPlan.user_price) : null,
         agent_price: newPlan.agent_price ? parseFloat(newPlan.agent_price) : null,
         api_price: newPlan.api_price ? parseFloat(newPlan.api_price) : null,
@@ -1051,15 +1053,42 @@ export default function AdminDataPlansPage() {
                     )}
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan Name (Display)</label>
-                    <Input 
-                      placeholder="e.g. 1GB - 30 Days"
-                      value={newPlan.plan_name}
-                      onChange={(e) => setNewPlan({...newPlan, plan_name: e.target.value})}
-                      required
-                      className="h-11 rounded-xl bg-secondary/30"
-                    />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-3">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan Name (Display)</label>
+                      <Input 
+                        placeholder="e.g. 1GB - 30 Days"
+                        value={newPlan.plan_name}
+                        onChange={(e) => setNewPlan({...newPlan, plan_name: e.target.value})}
+                        required
+                        className="h-11 rounded-xl bg-secondary/30"
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Category / Data Type</label>
+                      <Input 
+                        placeholder="e.g. SME, Corporate, Gifting, Awoof, Weekly"
+                        value={newPlan.data_type}
+                        onChange={(e) => setNewPlan({...newPlan, data_type: e.target.value})}
+                        className="h-11 rounded-xl bg-secondary/30"
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {['SME', 'Corporate', 'Gifting', 'Awoof', 'Weekly', 'Daily', 'Monthly'].map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setNewPlan({...newPlan, data_type: cat})}
+                            className={`rounded-lg px-2 py-0.5 text-[10px] font-medium border transition ${
+                              newPlan.data_type === cat
+                                ? 'border-brand bg-brand/15 text-brand'
+                                : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-5">
