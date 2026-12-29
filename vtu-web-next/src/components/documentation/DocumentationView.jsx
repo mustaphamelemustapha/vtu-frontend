@@ -86,7 +86,7 @@ export default function DocumentationView() {
   const fetchPublicPlans = useCallback(async () => {
     setPlansLoading(true);
     try {
-      const res = await fetch(`${apiBase}/data/plans`, { cache: 'no-store' });
+      const res = await fetch(`${apiBase}/data/plans?role=developer`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         const items = Array.isArray(data) ? data : (data?.items || data?.data || data?.plans || []);
