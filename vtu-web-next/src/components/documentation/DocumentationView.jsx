@@ -67,7 +67,7 @@ export default function DocumentationView() {
   const [webhookTab, setWebhookTab] = useState('javascript');
   const [copiedKey, setCopiedKey] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedNetwork, setSelectedNetwork] = useState('ALL');
+  const [selectedNetwork, setSelectedNetwork] = useState('MTN');
   const [selectedType, setSelectedType] = useState('ALL');
 
   // Live data plans
@@ -110,14 +110,21 @@ export default function DocumentationView() {
     const source = livePlans.length > 0 ? livePlans : FALLBACK_PLANS;
     return source.map((p) => {
       const net = String(p.network || 'MTN').toUpperCase();
-      let type = p.data_type || 'SME';
-      const name = String(p.plan_name || '');
-      if (name.toLowerCase().includes('corporate') || name.toLowerCase().includes('c.g') || name.toLowerCase().includes('cg')) {
-        type = 'Corporate Gifting';
-      } else if (name.toLowerCase().includes('gift')) {
-        type = 'Gifting';
-      } else if (name.toLowerCase().includes('sme')) {
+      const rawType = String(p.data_type || '').toUpperCase();
+      const name = String(p.plan_name || '').toLowerCase();
+      let type = 'SME';
+      if (rawType.includes('SME2') || name.includes('sme2')) {
+        type = 'SME2';
+      } else if (rawType.includes('CORP') || rawType === 'CG' || name.includes('corporate') || name.includes('c.g') || name.includes('cg')) {
+        type = 'CORPORATE';
+      } else if (rawType.includes('AWOOF') || name.includes('awoof')) {
+        type = 'AWOOF';
+      } else if (rawType.includes('GIFT') || name.includes('gift')) {
+        type = 'GIFTING';
+      } else if (rawType.includes('SME') || name.includes('sme')) {
         type = 'SME';
+      } else if (rawType) {
+        type = rawType;
       }
       return {
         id: p.id,
@@ -131,25 +138,32 @@ export default function DocumentationView() {
     });
   }, [livePlans]);
 
-  // Filter plans
+  // Filter and sort plans cleanly by category then price
   const filteredPlans = useMemo(() => {
-    return allPlans.filter((p) => {
-      if (selectedNetwork !== 'ALL' && p.network !== selectedNetwork) return false;
-      if (selectedType !== 'ALL') {
-        if (selectedType === 'SME' && !p.data_type.includes('SME')) return false;
-        if (selectedType === 'CG' && !p.data_type.includes('Corporate')) return false;
-        if (selectedType === 'GIFTING' && !p.data_type.includes('Gifting')) return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesName = p.plan_name.toLowerCase().includes(q);
-        const matchesSize = p.data_size.toLowerCase().includes(q);
-        const matchesId = String(p.id).includes(q);
-        const matchesNet = p.network.toLowerCase().includes(q);
-        return matchesName || matchesSize || matchesId || matchesNet;
-      }
-      return true;
-    });
+    const TYPE_ORDER = { SME: 1, SME2: 2, GIFTING: 3, CORPORATE: 4, AWOOF: 5 };
+    const NET_ORDER = { MTN: 1, AIRTEL: 2, GLO: 3, '9MOBILE': 4 };
+    return allPlans
+      .filter((p) => {
+        if (selectedNetwork !== 'ALL' && p.network !== selectedNetwork) return false;
+        if (selectedType !== 'ALL' && p.data_type !== selectedType) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const matchesName = p.plan_name.toLowerCase().includes(q);
+          const matchesSize = p.data_size.toLowerCase().includes(q);
+          const matchesId = String(p.id).includes(q);
+          const matchesNet = p.network.toLowerCase().includes(q);
+          const matchesType = p.data_type.toLowerCase().includes(q);
+          return matchesName || matchesSize || matchesId || matchesNet || matchesType;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const netDiff = (NET_ORDER[a.network] || 99) - (NET_ORDER[b.network] || 99);
+        if (netDiff !== 0) return netDiff;
+        const typeDiff = (TYPE_ORDER[a.data_type] || 99) - (TYPE_ORDER[b.data_type] || 99);
+        if (typeDiff !== 0) return typeDiff;
+        return a.price - b.price;
+      });
   }, [allPlans, selectedNetwork, selectedType, searchQuery]);
 
   const handleCopy = (text, id) => {
@@ -554,12 +568,15 @@ export default function DocumentationView() {
               </div>
 
               {/* Type Pills & Search */}
-              <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1 border border-border rounded-xl bg-secondary/60 p-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1 border border-border rounded-xl bg-secondary/60 p-0.5">
                   {[
-                    { key: 'ALL', label: 'All Types' },
+                    { key: 'ALL', label: 'All' },
                     { key: 'SME', label: 'SME' },
-                    { key: 'CG', label: 'Corp Gift' },
+                    { key: 'SME2', label: 'SME2' },
+                    { key: 'GIFTING', label: 'Gifting' },
+                    { key: 'CORPORATE', label: 'Corporate' },
+                    { key: 'AWOOF', label: 'Awoof' },
                   ].map((t) => (
                     <button
                       key={t.key}
@@ -576,11 +593,11 @@ export default function DocumentationView() {
                   ))}
                 </div>
 
-                <div className="relative flex-1 sm:w-60">
+                <div className="relative flex-1 sm:w-52">
                   <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                   <input
                     type="text"
-                    placeholder="Search 1GB, 2GB, SME..."
+                    placeholder="Search 1GB, SME..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="h-8 w-full rounded-xl border border-border bg-background pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary font-medium"
@@ -589,72 +606,65 @@ export default function DocumentationView() {
               </div>
             </div>
 
-            {/* Catalog Table */}
-            <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
+            {/* Clean BBK-Style Catalog Table */}
+            <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-secondary/40">
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">
+                    Data Plans {selectedNetwork !== 'ALL' ? `— ${selectedNetwork}` : ''}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    Click any Plan ID to copy · {filteredPlans.length} plan(s)
+                  </p>
+                </div>
+                <div className="text-[11px] font-mono text-muted-foreground hidden sm:block">
+                  Network IDs: <span className="text-foreground font-semibold">1</span>=MTN · <span className="text-foreground font-semibold">2</span>=AIRTEL · <span className="text-foreground font-semibold">3</span>=9MOBILE · <span className="text-foreground font-semibold">4</span>=GLO
+                </div>
+              </div>
+
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-border bg-secondary/70 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <thead className="border-b border-border bg-secondary/50 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     <tr>
-                      <th className="py-3 px-4">Network</th>
-                      <th className="py-3 px-4">Type</th>
-                      <th className="py-3 px-4">Plan Name & Size</th>
-                      <th className="py-3 px-4">PLAN ID (For Your Script)</th>
-                      <th className="py-3 px-4">Validity</th>
-                      <th className="py-3 px-4 text-right">Reseller Price</th>
+                      <th className="py-2.5 px-4">ID</th>
+                      {selectedNetwork === 'ALL' && <th className="py-2.5 px-4">Network</th>}
+                      <th className="py-2.5 px-4">Type</th>
+                      <th className="py-2.5 px-4">Size</th>
+                      <th className="py-2.5 px-4">Validity</th>
+                      <th className="py-2.5 px-4 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border font-medium">
+                  <tbody className="divide-y divide-border/70">
                     {filteredPlans.map((plan) => (
-                      <tr key={plan.id} className="hover:bg-secondary/40 transition-colors">
-                        <td className="py-3 px-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-extrabold border uppercase tracking-wider ${
-                              NETWORK_COLORS[plan.network] || 'bg-secondary text-muted-foreground border-border'
-                            }`}
+                      <tr key={plan.id} className="hover:bg-secondary/30 transition-colors">
+                        <td className="py-2.5 px-4">
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(plan.id, `plan_${plan.id}`)}
+                            className="inline-flex items-center gap-1.5 font-mono font-bold text-primary hover:underline"
+                            title={`Copy Plan ID ${plan.id}`}
                           >
-                            <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5">
-                              <img src={`/brand/networks/${String(plan.network || 'mtn').toLowerCase()}.png`} alt={plan.network} className="h-full w-full object-contain" />
-                            </span>
-                            {plan.network}
-                          </span>
+                            <span>{plan.id}</span>
+                            {copiedKey === `plan_${plan.id}` ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3 w-3 opacity-50" />
+                            )}
+                          </button>
                         </td>
-                        <td className="py-3 px-4">
-                          <span className="text-[11px] text-muted-foreground font-mono">
-                            {plan.data_type}
-                          </span>
+                        {selectedNetwork === 'ALL' && (
+                          <td className="py-2.5 px-4 font-semibold text-foreground">{plan.network}</td>
+                        )}
+                        <td className="py-2.5 px-4 font-mono text-[11px] text-muted-foreground">
+                          {plan.data_type}
                         </td>
-                        <td className="py-3 px-4 font-bold text-foreground">
-                          {plan.plan_name}
+                        <td className="py-2.5 px-4 font-semibold text-foreground">
+                          {plan.data_size}
                         </td>
-                        <td className="py-3 px-4">
-                          <div className="inline-flex items-center gap-1.5">
-                            <span className="font-mono font-extrabold text-primary bg-primary/10 border border-primary/25 px-2.5 py-1 rounded-md text-xs">
-                              {plan.id}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(plan.id, `plan_${plan.id}`)}
-                              className="h-7 px-2 rounded-md bg-secondary hover:bg-secondary/80 text-foreground transition-colors flex items-center gap-1 text-[11px] font-semibold"
-                              title={`Copy Plan ID ${plan.id}`}
-                            >
-                              {copiedKey === `plan_${plan.id}` ? (
-                                <>
-                                  <Check className="h-3 w-3 text-emerald-400" />
-                                  <span className="text-emerald-400">Copied!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3 w-3" />
-                                  <span>Copy</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-muted-foreground">
+                        <td className="py-2.5 px-4 text-muted-foreground">
                           {plan.validity}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400 text-sm">
+                        <td className="py-2.5 px-4 text-right font-mono font-bold text-emerald-400">
                           ₦{formatMoney(plan.price)}
                         </td>
                       </tr>
