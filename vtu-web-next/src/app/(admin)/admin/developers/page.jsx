@@ -24,6 +24,8 @@ import {
   AlertTriangle,
   RotateCcw,
   UserCheck,
+  MessageCircle,
+  ArrowUpDown,
 } from 'lucide-react';
 import {
   adminGetDevelopers,
@@ -43,6 +45,31 @@ import { AdminMetricCard } from '@/components/admin/admin-metric-card';
 import { AdminTable } from '@/components/admin/admin-table';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 
+function normalizeWhatsAppPhone(phone) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('+')) {
+    const clean = digits.slice(1);
+    return clean.startsWith('0') ? `234${clean.slice(1)}` : clean;
+  }
+  if (digits.startsWith('234')) return digits;
+  if (digits.startsWith('0')) return `234${digits.slice(1)}`;
+  return digits.length === 10 ? `234${digits}` : digits;
+}
+
+function formatRelativeDays(iso) {
+  if (!iso) return '';
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return '';
+  const diffMs = Math.max(0, Date.now() - ts);
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 60) return `${Math.max(1, mins)}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
 function AdminDevelopersPageContent() {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,6 +79,8 @@ function AdminDevelopersPageContent() {
   const page = parseInt(searchParams.get('page') || '1', 10);
   const search = searchParams.get('search') || '';
   const status = searchParams.get('status') || 'all';
+  const sortBy = searchParams.get('sort_by') || 'api_spend_desc';
+  const activity = searchParams.get('activity') || 'all';
 
   // Component state
   const [developers, setDevelopers] = useState([]);
@@ -128,6 +157,8 @@ function AdminDevelopersPageContent() {
       const response = await adminGetDevelopers({
         q: search || undefined,
         status: status !== 'all' ? status : undefined,
+        sort_by: sortBy,
+        activity: activity !== 'all' ? activity : undefined,
         page,
         page_size: 50,
       });
@@ -147,7 +178,7 @@ function AdminDevelopersPageContent() {
         setLoading(false);
       }
     }
-  }, [search, status, page]);
+  }, [search, status, sortBy, activity, page]);
 
   useEffect(() => {
     loadDevelopers().catch(() => setLoading(false));
@@ -303,7 +334,23 @@ function AdminDevelopersPageContent() {
             <div className="min-w-0">
               <div className="font-semibold text-foreground truncate max-w-[200px]">{row.full_name || 'No Name'}</div>
               <div className="text-xs text-muted-foreground truncate max-w-[220px]">{row.email}</div>
-              {row.phone_number && <div className="text-[11px] text-muted-foreground font-mono">{row.phone_number}</div>}
+              {row.phone_number && (
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-[11px] text-muted-foreground font-mono">{row.phone_number}</span>
+                  {normalizeWhatsAppPhone(row.phone_number) && (
+                    <a
+                      href={`https://wa.me/${normalizeWhatsAppPhone(row.phone_number)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`Chat ${row.full_name || row.phone_number} on WhatsApp`}
+                      className="inline-flex items-center justify-center rounded-md p-0.5 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ),
@@ -388,6 +435,11 @@ function AdminDevelopersPageContent() {
                 ? `${Math.round((row.successful_api_orders / row.total_api_orders) * 100)}% delivery`
                 : 'No transactions yet'}
             </div>
+            {row.last_api_order_at && (
+              <div className="text-[10px] text-muted-foreground/80 font-mono">
+                Last: {formatRelativeDays(row.last_api_order_at)}
+              </div>
+            )}
           </div>
         ),
       },
@@ -566,44 +618,89 @@ function AdminDevelopersPageContent() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search reseller by name, email, phone, or public key..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-10 h-10 rounded-xl bg-background/50 border-border font-medium text-xs"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+      <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-xl p-4 space-y-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            {/* Search Input */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search reseller by name, email, phone, or public key..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="pl-10 h-10 rounded-xl bg-background/50 border-border font-medium text-xs"
+              />
+              {query && (
+                <button
+                  onClick={() => setQuery('')}
+                  className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Sort Dropdown */}
+            <div className="relative flex items-center">
+              <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground absolute left-3 pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) => updateURL({ sort_by: e.target.value === 'api_spend_desc' ? null : e.target.value, page: 1 })}
+                aria-label="Sort API resellers"
+                className="h-10 pl-8 pr-8 rounded-xl border border-border bg-background/50 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="api_spend_desc">Highest API Spend</option>
+                <option value="api_orders_desc">Most API Orders</option>
+                <option value="api_gb_desc">Highest Data Vended (GB)</option>
+                <option value="wallet_desc">Highest Wallet Balance</option>
+                <option value="last_order_desc">Most Recent API Order</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Status Filter Tabs */}
+          <div className="flex items-center rounded-xl border border-border/60 bg-secondary/30 p-1 self-start md:self-auto">
+            {[
+              { key: 'all', label: 'All Authorized' },
+              { key: 'applied', label: 'Pending Approval' },
+              { key: 'suspended', label: 'Suspended' },
+            ].map((st) => (
+              <button
+                key={st.key}
+                onClick={() => updateURL({ status: st.key, page: 1 })}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                  status === st.key
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Status Filter Tabs */}
-        <div className="flex items-center rounded-xl border border-border/60 bg-secondary/30 p-1">
+        {/* Activity Quick-Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { key: 'all', label: 'All Authorized' },
-            { key: 'applied', label: 'Pending Approval' },
-            { key: 'suspended', label: 'Suspended' },
-          ].map((st) => (
+            { key: 'all', label: 'All' },
+            { key: 'active', label: 'Active (>0 orders)' },
+            { key: 'dormant_14d', label: 'Churned (14d+ idle)' },
+            { key: 'zero_orders', label: 'Zero Orders' },
+            { key: 'funded', label: 'Funded Wallet (>₦0)' },
+          ].map((pill) => (
             <button
-              key={st.key}
-              onClick={() => updateURL({ status: st.key, page: 1 })}
-              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                status === st.key
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+              key={pill.key}
+              type="button"
+              onClick={() => updateURL({ activity: pill.key === 'all' ? null : pill.key, page: 1 })}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                activity === pill.key
+                  ? 'bg-primary/15 text-primary border-primary/40'
+                  : 'bg-secondary/30 text-muted-foreground border-border/50 hover:text-foreground hover:bg-secondary/60'
               }`}
             >
-              {st.label}
+              {pill.label}
             </button>
           ))}
         </div>
