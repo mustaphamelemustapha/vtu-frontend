@@ -66,6 +66,7 @@ function AdminDevelopersPageContent() {
   });
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [query, setQuery] = useState(search);
   const [busy, setBusy] = useState(false);
 
@@ -122,106 +123,25 @@ function AdminDevelopersPageContent() {
     const requestId = Date.now();
     activeRequestRef.current = requestId;
     setLoading(true);
+    setLoadError('');
     try {
-      let devItems = [];
-      let devSummary = null;
-      let devTotal = 0;
-
-      // 1. First attempt dedicated admin developers endpoint
-      try {
-        const response = await adminGetDevelopers({
-          q: search || undefined,
-          status: status !== 'all' ? status : undefined,
-          page,
-          page_size: 50,
-        });
-        if (response && Array.isArray(response.items)) {
-          devItems = response.items;
-          devTotal = response.total || response.items.length;
-          devSummary = response.summary || null;
-        }
-      } catch {
-        // Fallback gracefully if backend container has not restarted
-      }
-
-      // 2. Fallback to existing live admin endpoints if list is empty
-      if (devItems.length === 0) {
-        try {
-          const [usersRes, appsRes] = await Promise.allSettled([
-            apiFetch(`/admin/users?page_size=200${search ? `&q=${encodeURIComponent(search)}` : ''}`),
-            apiFetch('/admin/developers/applications'),
-          ]);
-
-          const allUsers = usersRes.status === 'fulfilled' && Array.isArray(usersRes.value?.items) ? usersRes.value.items : [];
-          const appliedUsers = appsRes.status === 'fulfilled' && Array.isArray(appsRes.value) ? appsRes.value : [];
-          const appliedIds = new Set(appliedUsers.map((a) => a.id));
-
-          // Filter users who are strictly authorized and actively permitted to vend data
-          const matched = allUsers.filter((u) => {
-            const devStatus = String(u.developer_status || '').toLowerCase();
-            const role = String(u.role || '').toLowerCase();
-            const isApproved = Boolean(u.is_developer) || role === 'developer' || devStatus === 'approved';
-            const isSuspended = devStatus === 'suspended';
-            const isApplied = devStatus === 'applied' || appliedIds.has(u.id);
-
-            if (status === 'suspended') return isSuspended;
-            if (status === 'applied') return isApplied;
-            if (status === 'approved') return isApproved && !isSuspended;
-            // Default "all": Strictly authorized and actively permitted developers only
-            return isApproved && !isSuspended;
-          });
-
-          devItems = matched.map((u) => {
-            const isApp = appliedIds.has(u.id);
-            const devStatus = isApp ? 'applied' : (u.developer_status && u.developer_status !== 'none' ? u.developer_status : (u.is_developer ? 'approved' : 'approved'));
-            return {
-              id: u.id,
-              full_name: u.full_name || '',
-              email: u.email,
-              phone_number: u.phone_number || '',
-              role: u.role || 'developer',
-              is_developer: true,
-              developer_status: devStatus,
-              api_public_key: u.api_public_key || null,
-              webhook_url: u.webhook_url || null,
-              has_keys: Boolean(u.api_public_key),
-              wallet_balance: Number(u.wallet_balance || 0),
-              total_api_orders: 0,
-              successful_api_orders: 0,
-              total_api_spent: Number(u.total_spending || 0),
-              total_api_data_gb: 0,
-              last_api_activity: u.created_at || null,
-              created_at: u.created_at,
-            };
-          });
-
-          devTotal = devItems.length;
-
-          const activeCount = devItems.filter((d) => d.developer_status === 'approved' || d.is_developer).length;
-          const suspendedCount = devItems.filter((d) => d.developer_status === 'suspended').length;
-          const appliedCount = devItems.filter((d) => d.developer_status === 'applied').length;
-          const totalSpent = devItems.reduce((acc, d) => acc + (d.total_api_spent || 0), 0);
-
-          devSummary = {
-            total_developers: devItems.length,
-            active_developers: activeCount,
-            suspended_developers: suspendedCount,
-            applied_developers: appliedCount,
-            total_api_volume_spent: totalSpent,
-            total_api_data_gb: 0,
-            total_api_requests_count: 0,
-          };
-        } catch {
-          // Ignore fallback errors
-        }
-      }
+      const response = await adminGetDevelopers({
+        q: search || undefined,
+        status: status !== 'all' ? status : undefined,
+        page,
+        page_size: 50,
+      });
 
       if (activeRequestRef.current !== requestId) return;
+      const devItems = Array.isArray(response?.items) ? response.items : [];
       setDevelopers(devItems);
-      setTotal(devTotal);
-      if (devSummary) {
-        setSummary(devSummary);
+      setTotal(Number(response?.total ?? devItems.length));
+      if (response?.summary) {
+        setSummary(response.summary);
       }
+    } catch (err) {
+      if (activeRequestRef.current !== requestId) return;
+      setLoadError(err?.message || 'Unable to load API resellers from the server.');
     } finally {
       if (activeRequestRef.current === requestId) {
         setLoading(false);
@@ -626,6 +546,24 @@ function AdminDevelopersPageContent() {
           tone={summary.applied_developers > 0 ? 'warning' : 'brand'}
         />
       </div>
+
+      {loadError && (
+        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-sm text-rose-300">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+            <span>{loadError}</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={loadDevelopers}
+            className="h-9 rounded-xl border-rose-500/40 text-rose-200 hover:bg-rose-500/20 self-start sm:self-auto"
+          >
+            <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="rounded-2xl border border-border/50 bg-card/40 backdrop-blur-xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
