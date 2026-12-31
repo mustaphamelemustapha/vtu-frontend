@@ -9,6 +9,8 @@ import {
   adminCreateBroadcast, 
   adminUpdateBroadcast,
   adminSendPushOnly,
+  adminGetPushHistory,
+  adminDeletePushHistory,
   adminUploadBroadcastImage
 } from '@/lib/api';
 import { getActiveBrand } from '@/lib/brand';
@@ -59,7 +61,41 @@ export default function AdminSupportPage() {
   const [pushTargetBrand, setPushTargetBrand] = useState('');
   const [isSendingPush, setIsSendingPush] = useState(false);
   const [isUploadingPushImage, setIsUploadingPushImage] = useState(false);
+  const [pushHistory, setPushHistory] = useState([]);
+  const [loadingPushHistory, setLoadingPushHistory] = useState(false);
   const fileInputRef = useRef(null);
+
+  const loadPushHistory = useCallback(async () => {
+    setLoadingPushHistory(true);
+    let localItems = [];
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem('mele_push_history_v1') : null;
+      if (raw) localItems = JSON.parse(raw) || [];
+    } catch {
+      localItems = [];
+    }
+    try {
+      const remote = await adminGetPushHistory(20);
+      if (Array.isArray(remote) && remote.length > 0) {
+        setPushHistory(remote);
+        try {
+          window.localStorage.setItem('mele_push_history_v1', JSON.stringify(remote));
+        } catch {}
+      } else {
+        setPushHistory(localItems);
+      }
+    } catch {
+      setPushHistory(localItems);
+    } finally {
+      setLoadingPushHistory(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (showPushModal) {
+      loadPushHistory();
+    }
+  }, [showPushModal, loadPushHistory]);
 
   const activeRequestRef = useRef(0);
 
@@ -186,6 +222,23 @@ export default function AdminSupportPage() {
         target_brand: resolvedBrand,
       };
       const res = await adminSendPushOnly(payload);
+      try {
+        const savedItem = {
+          id: res?.history_id || `local_${Date.now()}`,
+          title: payload.title.trim(),
+          message: payload.message.trim(),
+          image_url: payload.image_url,
+          target_brand: resolvedBrand,
+          created_at: new Date().toISOString(),
+        };
+        setPushHistory((prev) => {
+          const next = [savedItem, ...(prev || []).filter((x) => !(x.title === savedItem.title && x.message === savedItem.message))].slice(0, 20);
+          try {
+            window.localStorage.setItem('mele_push_history_v1', JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      } catch {}
       setShowPushModal(false);
       setPushTitle('');
       setPushMessage('');
@@ -545,7 +598,7 @@ export default function AdminSupportPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="relative w-full max-w-lg bg-card border border-border shadow-2xl rounded-3xl overflow-hidden p-6"
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-card border border-border shadow-2xl rounded-3xl p-6"
           >
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -562,6 +615,74 @@ export default function AdminSupportPage() {
             </div>
 
             <div className="space-y-4">
+              {/* Recent Sent Pushes */}
+              {(loadingPushHistory || pushHistory.length > 0) && (
+                <div className="rounded-2xl border border-border bg-secondary/25 p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Recent Sent Pushes (Click to Edit &amp; Re-push)
+                    </span>
+                    {loadingPushHistory && <span className="text-[11px] text-muted-foreground">Loading...</span>}
+                  </div>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {pushHistory.map((item) => (
+                      <div
+                        key={item.id}
+                        className="group flex items-start justify-between gap-2 rounded-xl border border-border/70 bg-card/80 px-3 py-2 hover:border-primary/60 hover:bg-primary/5 transition-colors cursor-pointer"
+                        onClick={() => {
+                          setPushTitle(item.title || '');
+                          setPushMessage(item.message || '');
+                          setPushImageUrl(item.image_url || '');
+                          setPushTargetBrand(item.target_brand || getActiveBrand()?.key || 'meledata');
+                        }}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-semibold truncate">{item.title}</span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground uppercase shrink-0">
+                              {item.target_brand === 'all' ? 'All' : item.target_brand || 'meledata'}
+                            </span>
+                            {item.image_url && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary shrink-0">
+                                Image
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">{item.message}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-[11px] font-medium text-primary opacity-80 group-hover:opacity-100">
+                            Use
+                          </span>
+                          <button
+                            type="button"
+                            title="Delete from recent"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              setPushHistory((prev) => {
+                                const next = prev.filter((x) => x.id !== item.id);
+                                try {
+                                  window.localStorage.setItem('mele_push_history_v1', JSON.stringify(next));
+                                } catch {}
+                                return next;
+                              });
+                              if (typeof item.id === 'number') {
+                                try {
+                                  await adminDeletePushHistory(item.id);
+                                } catch {}
+                              }
+                            }}
+                            className="p-1 text-muted-foreground hover:text-destructive rounded-md"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="text-sm font-medium mb-1.5 block">Target Audience</label>
                 <div className="grid grid-cols-2 gap-2">

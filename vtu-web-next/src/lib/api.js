@@ -470,6 +470,16 @@ export async function adminSendPushOnly(payload) {
   });
 }
 
+export async function adminGetPushHistory(limit = 20) {
+  return apiFetch(`/notifications/broadcast/admin/push-history?limit=${encodeURIComponent(limit)}`);
+}
+
+export async function adminDeletePushHistory(id) {
+  return apiFetch(`/notifications/broadcast/admin/push-history/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function adminUploadBroadcastImage(file) {
   const formData = new FormData();
   formData.append('image', file);
