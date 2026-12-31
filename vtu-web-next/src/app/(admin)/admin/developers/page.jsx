@@ -81,6 +81,7 @@ function AdminDevelopersPageContent() {
   const status = searchParams.get('status') || 'all';
   const sortBy = searchParams.get('sort_by') || 'api_spend_desc';
   const activity = searchParams.get('activity') || 'all';
+  const excludeInternal = searchParams.get('exclude_internal') !== 'false';
 
   // Component state
   const [developers, setDevelopers] = useState([]);
@@ -159,6 +160,7 @@ function AdminDevelopersPageContent() {
         status: status !== 'all' ? status : undefined,
         sort_by: sortBy,
         activity: activity !== 'all' ? activity : undefined,
+        exclude_internal: excludeInternal,
         page,
         page_size: 50,
       });
@@ -178,7 +180,7 @@ function AdminDevelopersPageContent() {
         setLoading(false);
       }
     }
-  }, [search, status, sortBy, activity, page]);
+  }, [search, status, sortBy, activity, excludeInternal, page]);
 
   useEffect(() => {
     loadDevelopers().catch(() => setLoading(false));
@@ -681,28 +683,42 @@ function AdminDevelopersPageContent() {
           </div>
         </div>
 
-        {/* Activity Quick-Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { key: 'all', label: 'All' },
-            { key: 'active', label: 'Active (>0 orders)' },
-            { key: 'dormant_14d', label: 'Churned (14d+ idle)' },
-            { key: 'zero_orders', label: 'Zero Orders' },
-            { key: 'funded', label: 'Funded Wallet (>₦0)' },
-          ].map((pill) => (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={() => updateURL({ activity: pill.key === 'all' ? null : pill.key, page: 1 })}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-                activity === pill.key
-                  ? 'bg-primary/15 text-primary border-primary/40'
-                  : 'bg-secondary/30 text-muted-foreground border-border/50 hover:text-foreground hover:bg-secondary/60'
-              }`}
-            >
-              {pill.label}
-            </button>
-          ))}
+        {/* Activity Quick-Filter Pills + Hide Internal/Test Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'active', label: 'Active (>0 orders)' },
+              { key: 'dormant_14d', label: 'Churned (14d+ idle)' },
+              { key: 'zero_orders', label: 'Zero Orders' },
+              { key: 'funded', label: 'Funded Wallet (>₦0)' },
+            ].map((pill) => (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => updateURL({ activity: pill.key === 'all' ? null : pill.key, page: 1 })}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                  activity === pill.key
+                    ? 'bg-primary/15 text-primary border-primary/40'
+                    : 'bg-secondary/30 text-muted-foreground border-border/50 hover:text-foreground hover:bg-secondary/60'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => updateURL({ exclude_internal: excludeInternal ? 'false' : null, page: 1 })}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+              excludeInternal
+                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
+                : 'bg-secondary/30 text-muted-foreground border-border/50 hover:text-foreground'
+            }`}
+          >
+            Hide Internal/Test: {excludeInternal ? 'ON' : 'OFF'}
+          </button>
         </div>
       </div>
 
