@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, RefreshCw, ShieldCheck, X, Plus, Award, CheckCircle2, Sparkles, UserCheck, Gift } from 'lucide-react';
+import { AlertTriangle, RefreshCw, ShieldCheck, X, Plus, Award, CheckCircle2, Sparkles, UserCheck, Gift, ArrowLeft, ArrowRight, ArrowUpToLine, GripVertical } from 'lucide-react';
 import { adminGetAnalytics, adminGetPricingRules, adminGetServiceToggles, adminUpdatePricingRule, adminUpdateServiceToggle, adminGetCommissionSettings, adminUpdateCommissionSettings, adminReconcileAgentCommissions, adminReconcileWelcomeBonuses, apiFetch, getProfile } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { getActiveBrand } from '@/lib/brand';
@@ -66,6 +66,7 @@ export default function AdminSettingsPage() {
   const [homeAdverts, setHomeAdverts] = useState([]);
   const [uploadingAdvert, setUploadingAdvert] = useState(false);
   const [advertMsg, setAdvertMsg] = useState('');
+  const [dragAdvertIdx, setDragAdvertIdx] = useState(null);
 
   const FEATURE_LABELS = [
     { key: 'enable_data', label: 'Buy Data' },
@@ -306,6 +307,34 @@ export default function AdminSettingsPage() {
       setTimeout(() => setAdvertMsg(''), 3000);
     } catch (err) {
       alert(err?.message || 'Failed to remove advert');
+    }
+  };
+
+  const handleReorderAdverts = async (fromIndex, toIndex) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= homeAdverts.length ||
+      toIndex >= homeAdverts.length
+    ) {
+      return;
+    }
+    const prev = homeAdverts;
+    const next = [...homeAdverts];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    setHomeAdverts(next);
+    try {
+      await apiFetch('/admin/settings/home-adverts', {
+        method: 'PUT',
+        body: JSON.stringify({ home_adverts_json: JSON.stringify(next) }),
+      });
+      setAdvertMsg('Advert slider order updated!');
+      setTimeout(() => setAdvertMsg(''), 3000);
+    } catch (err) {
+      setHomeAdverts(prev);
+      alert(err?.message || 'Failed to save advert order');
     }
   };
 
@@ -999,9 +1028,28 @@ export default function AdminSettingsPage() {
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {homeAdverts.map((adv) => (
-                  <div key={adv.id} className="group relative overflow-hidden rounded-2xl border border-border/60 bg-background/50">
-                    <img src={adv.image_url} alt="Home advert" className="h-36 w-full object-cover" />
+                {homeAdverts.map((adv, idx) => (
+                  <div
+                    key={adv.id}
+                    draggable
+                    onDragStart={() => setDragAdvertIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragAdvertIdx !== null && dragAdvertIdx !== idx) {
+                        handleReorderAdverts(dragAdvertIdx, idx);
+                      }
+                      setDragAdvertIdx(null);
+                    }}
+                    onDragEnd={() => setDragAdvertIdx(null)}
+                    className={`group relative overflow-hidden rounded-2xl border bg-background/50 transition-all cursor-grab active:cursor-grabbing ${
+                      dragAdvertIdx === idx ? 'opacity-50 border-primary' : 'border-border/60'
+                    }`}
+                  >
+                    <img src={adv.image_url} alt={`Home advert ${idx + 1}`} className="h-36 w-full object-cover" />
+                    <div className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                      <GripVertical className="h-3 w-3 opacity-80" />
+                      #{idx + 1}
+                    </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveAdvert(adv.id)}
@@ -1010,6 +1058,41 @@ export default function AdminSettingsPage() {
                     >
                       <X className="h-4 w-4" />
                     </button>
+                    {homeAdverts.length > 1 && (
+                      <div className="flex items-center justify-between gap-1 border-t border-border/50 bg-card/80 px-2.5 py-1.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => handleReorderAdverts(idx, idx - 1)}
+                            title="Move earlier"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-background/60 text-foreground hover:bg-secondary disabled:opacity-35 disabled:pointer-events-none"
+                          >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === homeAdverts.length - 1}
+                            onClick={() => handleReorderAdverts(idx, idx + 1)}
+                            title="Move later"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-background/60 text-foreground hover:bg-secondary disabled:opacity-35 disabled:pointer-events-none"
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        {idx > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleReorderAdverts(idx, 0)}
+                            title="Move to #1 (First)"
+                            className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary hover:bg-primary/20"
+                          >
+                            <ArrowUpToLine className="h-3 w-3" />
+                            Make #1
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
